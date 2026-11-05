@@ -1,0 +1,11 @@
+target-version = "py314"
+line-length = 120
+
+[lint]
+# pyflakes, pycodestyle, isort, bugbear, pyupgrade, simplify
+select = ["F", "E", "W", "I", "B", "UP", "SIM"]
+
+[lint.per-file-ignores]
+# Deck build scripts import the helper kit with `from kit import *` on purpose.
+"**/build.py" = ["F403", "F405"]
+"**/examples/*.py" = ["F403", "F405"]

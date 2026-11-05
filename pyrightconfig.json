@@ -1,0 +1,10 @@
+{
+  "pythonVersion": "3.14",
+  "venvPath": ".",
+  "venv": ".venv",
+  "typeCheckingMode": "standard",
+  "include": [".agents/skills", "tests"],
+  "exclude": ["decks", ".direnv", "**/__pycache__"],
+  "extraPaths": [".agents/skills/pptx/scripts", ".agents/skills/get-context/scripts", "tests"],
+  "reportMissingModuleSource": "none"
+}
