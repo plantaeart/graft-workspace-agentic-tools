@@ -36,6 +36,8 @@ Pick the pattern from the **shape of the message**. Details and layouts: [refere
 
 If none fits, a short list is acceptable, but cap it: **at most 5 bullets, one line each**, and still give the slide one visual anchor (icon, number, highlighted item).
 
+To make slides graphical rather than boxed text (metaphors such as an iceberg or a hub, icons, recurring actors, speech bubbles, human-gate processes), new or existing, use the **slide-visual-design** skill.
+
 ## 3. Respect the template
 
 - Reuse the deck's palette roles, fonts, title position, margins and the patterns it already uses (read `theme.json` and the original renders). A new slide must look like it was always in the deck.

@@ -73,6 +73,14 @@ render job doc="":
 render-original job doc="":
     python3 "{{work_py}}" render "{{job}}" "{{doc}}" original
 
+# Contact sheets of render/out/ in render/sheet-N.png (4 pages each) to review the whole document; pages like 3-6,9
+sheet job doc="" pages="":
+    python3 "{{work_py}}" sheet "{{job}}" "{{doc}}" "{{pages}}"
+
+# Fetch Lucide icons (pinned, ISC) into work/<job>/assets/icons/ for pptx_kit.icon(), e.g. `just icons myjob user sparkles`
+icons job +names:
+    python3 "{{justfile_directory()}}/.agents/skills/pptx/scripts/pptx_icons.py" --dir "{{work}}/{{job}}/assets/icons" {{names}}
+
 # Format-specific checks of the built document (pptx page references and links; docx fields and references; xlsx recalculation and error cells)
 check job doc="":
     python3 "{{work_py}}" check "{{job}}" "{{doc}}"

@@ -13,15 +13,20 @@ A None colour picks a readable ink for the fill (ink()).
 """
 
 import copy
+import hashlib
+import io
 import json
 from pathlib import Path
 
+from PIL import Image
 from pptx.chart.data import CategoryChartData
 from pptx.dml.color import RGBColor
 from pptx.enum.chart import XL_CHART_TYPE, XL_LABEL_POSITION
 from pptx.enum.dml import MSO_LINE
 from pptx.enum.shapes import MSO_CONNECTOR, MSO_SHAPE
 from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
+from pptx.opc.package import Part
+from pptx.opc.packuri import PackURI
 from pptx.oxml.ns import qn
 from pptx.util import Cm, Emu, Inches, Pt
 
@@ -334,6 +339,86 @@ def s_curve(x0, y0, x1, y1, n=40, steep=9.0):
     return pts
 
 
+# ---------------------------------------------------------------- icons & drawn visuals
+
+_SVG_EXT = "{96DAC541-7B7A-43D3-8B79-37D633B846F1}"
+_ASVG = "http://schemas.microsoft.com/office/drawing/2016/SVG/main"
+_svg_parts = {}  # (package id, svg sha1, colour) -> Part: one media part per icon and colour
+
+
+def icon(slide, svg, cx, cy, size, color="primary"):
+    """SVG icon (e.g. Lucide, fetched with `just icons`) as a native picture centred on (cx, cy), 'currentColor'
+    replaced by color. PowerPoint 2016+ draws the SVG and can recolour it; the PNG fallback is transparent, so
+    viewers without SVG support (LibreOffice, Google Slides) show nothing."""
+    color = T.get(color, color)
+    raw = Path(svg).read_text(encoding="utf-8")
+    blob = raw.replace("currentColor", f"#{color}").encode()
+    pkg = slide.part.package
+    key = (id(pkg), hashlib.sha1(blob).hexdigest()[:10], color)
+    if key not in _svg_parts:
+        uri = PackURI(f"/ppt/media/icon-{Path(svg).stem}-{key[1]}.svg")
+        _svg_parts[key] = Part(uri, "image/svg+xml", pkg, blob)
+    png = io.BytesIO()
+    Image.new("RGBA", (8, 8), (0, 0, 0, 0)).save(png, "PNG")
+    pic = slide.shapes.add_picture(png, Emu(cx - size // 2), Emu(cy - size // 2), Emu(size), Emu(size))
+    rid = slide.part.relate_to(
+        _svg_parts[key], "http://schemas.openxmlformats.org/officeDocument/2006/relationships/image"
+    )
+    blip = pic._element.blipFill.blip
+    ext_lst = blip.makeelement(qn("a:extLst"), {})
+    ext = ext_lst.makeelement(qn("a:ext"), {"uri": _SVG_EXT})
+    svg_blip = ext.makeelement(f"{{{_ASVG}}}svgBlip", {qn("r:embed"): rid}, nsmap={"asvg": _ASVG})
+    ext.append(svg_blip)
+    ext_lst.append(ext)
+    blip.append(ext_lst)
+    return pic
+
+
+def icon_circle(slide, svg, cx, cy, d, fill="primary", color="white"):
+    """Icon inside a filled circle (avatar, status dot, step marker)."""
+    c = circle(slide, cx, cy, d, fill=fill)
+    icon(slide, svg, cx, cy, d * 55 // 100, color)
+    return c
+
+
+def chip(slide, x, y, w, h, svg, paras, fill="white", line: str | None = "border", color="primary"):
+    """Card with a leading icon; the text starts after the icon."""
+    s = box(slide, x, y, w, h, paras, fill=fill, line=line, ins=(h * 9 // 10, 18000, 90000, 18000))
+    icon(slide, svg, x + h // 2, y + h // 2, h // 2, color)
+    return s
+
+
+def bubble(slide, x, y, w, h, paras, tail=(0.62, 0.15), fill="surface", line: str | None = "border"):
+    """Speech bubble. tail = (dx, dy) of the tail tip from the centre, in fractions of w and h:
+    (0.62, 0.15) points right, (-0.56, 0.2) points left, (0, 0.8) points down."""
+    s = box(slide, x, y, w, h, paras, fill=fill, line=line, shape=MSO_SHAPE.ROUNDED_RECTANGULAR_CALLOUT)
+    s.adjustments[0], s.adjustments[1] = tail
+    return s
+
+
+def poly(slide, pts, fill="surface", line: str | None = None, w=19050):
+    """Closed freeform through pts [(x, y), ...]: a drawn shape (iceberg, mountain, zone) no preset gives."""
+    fb = slide.shapes.build_freeform(pts[0][0], pts[0][1], scale=1.0)
+    fb.add_line_segments(pts[1:], close=True)
+    s = fb.convert_to_shape()
+    s.shadow.inherit = False
+    s.fill.solid()
+    s.fill.fore_color.rgb = _rgb(T.get(fill, fill))
+    if line:
+        s.line.color.rgb = _rgb(T.get(line, line))
+        s.line.width = Emu(w)
+    else:
+        s.line.fill.background()
+    return s
+
+
+def nbsp_fr(t):
+    """French typography: no-break space inside « » and before : ; ? ! so a line never starts with them."""
+    for a in (" »", " :", " ;", " ?", " !"):
+        t = t.replace(a, "\u00a0" + a[1])
+    return t.replace("« ", "«\u00a0")
+
+
 # ---------------------------------------------------------------- charts & tables
 
 
@@ -517,10 +602,21 @@ def duplicate_slide(prs, src, index=None):
 
 
 def delete_slide(prs, slide):
+    """Remove a slide so that slides added later save cleanly. python-pptx names a new slide part after the slide
+    count, which clashes with a surviving slideN.xml (duplicate zip entry, file refused by PowerPoint): the
+    remaining parts are renamed in order, and every click link to the deleted slide is dropped (a dangling link
+    would keep its part, and its old name, in the package)."""
+    for other in prs.slides:
+        for rel in list(other.part.rels.values()):
+            if other.slide_id != slide.slide_id and not rel.is_external and rel.target_part is slide.part:
+                for h in other._element.xpath(f'.//a:hlinkClick[@r:id="{rel.rId}"]'):
+                    h.getparent().remove(h)
+                other.part.drop_rel(rel.rId)
     lst = prs.slides._sldIdLst
     el = next(e for e in lst if e.id == slide.slide_id)
     prs.part.drop_rel(el.rId)
     lst.remove(el)
+    prs.part.rename_slide_parts([e.rId for e in lst])
 
 
 def clone_shape(src, dst_slide, dx=0, dy=0):

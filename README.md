@@ -10,6 +10,7 @@ Agent skills and tooling to read, edit, create and visually check Office documen
 | `pptx` · `docx` · `xlsx` | Workflow per format: one working folder per document, edit through a re-runnable `build.py`, render, check, publish |
 | `python-pptx` · `python-docx` · `openpyxl` · `xlsxwriter` | The libraries: object model, preserving formatting, limits and raw-XML workarounds. `openpyxl` edits workbooks, `xlsxwriter` creates them from scratch (never both on one file) |
 | `slide-design` · `document-design` · `spreadsheet-design` | What makes a good slide / document / workbook: structure, patterns, honest data, checklist |
+| `slide-visual-design` | Make slides graphical, new or existing, in the deck's own palette: diagnosis, metaphors, icons, recurring actors, contact-sheet review |
 | `grill-me` / `grilling` | [mattpocock/skills](https://github.com/mattpocock/skills) (MIT): interview to align on a plan before acting. Invoke `/skill:grill-me` (or `/skill:grilling`) |
 
 ## Prerequisites
@@ -61,6 +62,8 @@ Recipes dispatch on the file extension. `[doc]` can be left out when the job has
 | `just render <job> [doc]` · `just render-original <job> [doc]` | PNG per slide / page / sheet-page (`RENDERER=auto\|com\|libreoffice`) |
 | `just check <job> [doc]` | pptx: page references and links · docx: fields, references, leftovers · xlsx: error cells, missing cached values |
 | `just loop <job> [doc]` | build → render → check |
+| `just sheet <job> [doc] [pages]` | Contact sheets of the render (4 pages per image) in `render/sheet-N.png` |
+| `just icons <job> <names...>` | Fetch Lucide SVG icons (pinned, ISC) into `work/<job>/assets/icons/` |
 | `just publish <job> [doc]` | Copy the result over the original; the first publish keeps `<file>_prev.<ext>`, later ones never overwrite it (asks confirmation) |
 | `just delete <job> [doc]` · `just delete-job <job>` · `just delete-all` | Remove one document / a job with all its documents / everything; originals untouched (asks confirmation) |
 | `just delete-preview [job]` | What `delete-job` (or `delete-all`, without job) would remove, with `build.py` marked EDITED or skeleton and generated scripts listed; deletes nothing |
@@ -99,7 +102,7 @@ skills-lock.json                pinned third-party skills
   get-context/   SKILL.md, scripts/get_context.py
   pptx/ docx/ xlsx/                      SKILL.md, scripts/<fmt>_{kit,inventory,theme,check,new}.py, templates/
   python-pptx/ python-docx/ openpyxl/ xlsxwriter/   SKILL.md, references/
-  slide-design/ document-design/ spreadsheet-design/
+  slide-design/ slide-visual-design/ document-design/ spreadsheet-design/
   grill-me/ grilling/
 work/                           working folders (ignored)
 ```

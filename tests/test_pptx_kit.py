@@ -1,3 +1,5 @@
+import warnings
+
 import pptx_kit as kit
 import pytest
 from conftest import titled
@@ -90,6 +92,35 @@ def test_delete_slide(prs, tmp_path):
     prs.save(path)
     titles = [t.text for s in Presentation(path).slides if (t := s.shapes.title) is not None]
     assert titles == ["A", "C"]
+
+
+def test_delete_slide_then_add_saves_cleanly_and_drops_links(prs, tmp_path):
+    # new slide parts are named after the slide count: without renaming (and dropping the link that keeps the
+    # deleted slide in the package) "D" reused a surviving part name and the zip got a duplicate entry
+    a, b, _ = (titled(prs, t) for t in ("A", "B", "C"))
+    kit.link_to(styled_box(a, "go to B"), b)
+    kit.delete_slide(prs, b)
+    titled(prs, "D")
+    path = tmp_path / "d.pptx"
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")  # zipfile warns "Duplicate name" on a part name clash
+        prs.save(path)
+    reopened = Presentation(path)
+    assert [t.text for s in reopened.slides if (t := s.shapes.title) is not None] == ["A", "C", "D"]
+    assert kit.find(reopened.slides[0], "go to B").click_action.target_slide is None
+
+
+def test_icon_embeds_recoloured_svg_that_survives_save(prs, tmp_path):
+    svg = tmp_path / "dot.svg"
+    svg.write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle stroke="currentColor"/></svg>')
+    kit.icon(titled(prs, "T"), svg, 1000000, 1000000, 360000, color="112233")
+    path = tmp_path / "d.pptx"
+    prs.save(path)
+    s = Presentation(path).slides[0]
+    rids = s.shapes._spTree.xpath(".//p:pic//a:extLst//@r:embed")
+    assert len(rids) == 1
+    part = s.part.related_part(rids[0])
+    assert part.content_type == "image/svg+xml" and b'stroke="#112233"' in part.blob
 
 
 def test_link_to_survives_save_and_clone_drops_links(prs, tmp_path):

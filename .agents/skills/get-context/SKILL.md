@@ -29,5 +29,5 @@ It prints markdown with:
 - **Commands**: use only recipes listed in the output; do not guess script paths when a recipe exists.
 - **Missing tool or "nix dev shell loaded: NO"**: run `direnv allow` (or `nix develop`) before anything else.
 - **Versions**: quote them from the output; upgrades are deliberate (`nix flake update`, `just skills-update`), never ad hoc `pip`/`npm` installs.
-- **Skills**: pick the skill that matches the document and the need (`pptx`, `docx`, `xlsx` for the workflow; `python-pptx`, `python-docx`, `openpyxl`, `xlsxwriter` for library details; `slide-design`, `document-design`, `spreadsheet-design` for what to build; `grill-me` to align on a plan). A task over several files loads several skills.
+- **Skills**: pick the skill that matches the document and the need (`pptx`, `docx`, `xlsx` for the workflow; `python-pptx`, `python-docx`, `openpyxl`, `xlsxwriter` for library details; `slide-design`, `document-design`, `spreadsheet-design` for what to build; `slide-visual-design` to make slides graphical; `grill-me` to align on a plan). A task over several files loads several skills.
 - The script is read-only; it never builds, downloads or modifies anything.

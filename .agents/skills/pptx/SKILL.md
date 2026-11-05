@@ -26,6 +26,8 @@ Drive everything through the justfile (run `just` to list recipes). `[doc]` can 
 | Start from an existing deck | `just new <job> /path/to/deck.pptx` (the doc is named after the file) |
 | Start from scratch | `just blank <job> <name>.pptx [template.pptx\|.potx]` |
 | Edit loop | edit `work/<job>/<doc>/build.py`, then `just loop <job> [doc]` (build → render → check) |
+| Review the whole deck | `just sheet <job> [doc] [pages]` → `render/sheet-N.png`, 4 slides per image (`pages` like `3-6,9`) |
+| Icons | `just icons <job> <names...>` → `work/<job>/assets/icons/*.svg` (Lucide, pinned), drawn with `icon()` |
 | Re-read structure | `just inventory <job> [doc]` (`inventory-out` for the built file), `just theme <job> [doc]` |
 | Recreate from an existing deck | `just decompile <job> [doc]` → `build_from_scratch.py` (see *Reverse*) |
 | Deliver | `just --yes publish <job> [doc]` (original saved as `<file>_prev.pptx`) |
@@ -36,7 +38,7 @@ Drive everything through the justfile (run `just` to list recipes). `[doc]` can 
 1. `just new <job> <file>` (or `just blank <job> <name>.pptx`), then read `inventory.md`, `theme.json` and the PNGs in `render/original/`. Look at the slides: the inventory alone misses visual hierarchy.
 2. Note the deck's own visual language: palette roles, font sizes for title/body/captions, margins (`content_bounds_emu`), recurring patterns (cards, chevrons, timelines, tables). New slides must look like they were always there.
 3. `theme.json` palette is a heuristic. If a role is wrong (e.g. `accent` picked a status colour), fix it in `theme.json` before building.
-4. Plan the change with the **slide-design** skill: message per slide, pattern per message. Ask the user when content or scope is ambiguous; never invent figures.
+4. Plan the change with the **slide-design** skill: message per slide, pattern per message. To make slides graphical (diagrams, icons, metaphors) or redesign text-heavy ones, also use **slide-visual-design**. Ask the user when content or scope is ambiguous; never invent figures.
 
 ### Without a source deck or template
 
@@ -61,7 +63,7 @@ Rules:
 
 ## 3. QA loop (required)
 
-`just loop <job> [doc]` builds, renders to `render/out/`, then runs `pptx_check` (exit 1 on any wrong page reference or link). Then **look at every changed or new slide PNG**:
+`just loop <job> [doc]` builds, renders to `render/out/`, then runs `pptx_check` (exit 1 on any wrong page reference or link). Review the whole deck with `just sheet <job> [doc]`, then **look at every changed or new slide PNG** at full size:
 - text overflowing or touching its box, words split across lines in narrow shapes (chevrons, pills)
 - overlaps, uneven gaps, elements off the content bounds of the deck
 - low contrast (light text on light fill), inconsistent sizes with neighbouring slides
@@ -96,7 +98,8 @@ All run in the repo's Nix shell (`python3` with python-pptx, lxml, pillow). Rend
 |---|---|
 | `scripts/pptx_inventory.py deck.pptx [-o md] [--slides 2,4-6]` | Markdown inventory |
 | `scripts/pptx_theme.py deck.pptx [-o json]` | Style tokens + suggested palette |
-| `scripts/pptx_kit.py` | Import in build.py: text edits, shapes, steps, arrows, curves, charts, tables, slides, links |
+| `scripts/pptx_kit.py` | Import in build.py: text edits, shapes, steps, arrows, curves, icons (SVG), bubbles, freeforms, charts, tables, slides, links |
+| `scripts/pptx_icons.py --dir DIR name...` | Fetch Lucide SVG icons, pinned version (`just icons`) |
 | `scripts/pptx_check.py deck.pptx` | Page references vs slides and link targets |
 | `scripts/pptx_new.py out.pptx [--template t.potx]` | Empty deck: 16:9 blank or template without its slides |
 | `scripts/pptx_decompile.py deck.pptx -o script.py` | Script that recreates the deck (`just decompile`), see *Reverse*; runtime helpers in `pptx_rebuild.py` |

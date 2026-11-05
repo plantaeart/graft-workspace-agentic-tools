@@ -241,6 +241,13 @@ def render(job, doc, original=False):
     render_file(d.source if original else built(d), d.dir / "render" / ("original" if original else "out"))
 
 
+def sheet(job, doc, pages=""):
+    """Contact sheets of render/out/ (4 pages per image) in render/sheet-N.png, to review the whole document."""
+    d = resolve(job, doc)
+    out = d.dir / "render"
+    run(sys.executable, SHARED / "contact_sheet.py", out / "out", "-o", out / "sheet", "--pages", pages)
+
+
 def built(d):
     return d.out if d.out.exists() else die(f"nothing built yet: run 'just build {d.job} {d.name}'")
 
@@ -326,6 +333,7 @@ def main(argv=None):
         ("decompile", decompile, ["job", "?doc"]),
         ("build", build, ["job", "?doc"]),
         ("render", render, ["job", "?doc", "?original"]),
+        ("sheet", sheet, ["job", "?doc", "?pages"]),
         ("check", check, ["job", "?doc"]),
         ("publish", publish, ["job", "?doc"]),
         ("delete", delete, ["job", "?doc"]),

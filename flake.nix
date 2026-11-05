@@ -23,6 +23,7 @@
                     pkgs.just
                     pkgs.git
                     pkgs.poppler-utils   # pdftoppm: PDF pages -> PNG for docx/xlsx renders
+                    pkgs.curl    # `just icons` (Python's TLS check rejects some proxy CAs that curl accepts)
                     pkgs.nil     # Nix language servers for flake.nix
                     pkgs.nixd ];
         in
