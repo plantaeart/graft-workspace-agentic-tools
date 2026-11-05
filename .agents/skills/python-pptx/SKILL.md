@@ -5,7 +5,7 @@ description: Reference for the python-pptx library (1.0.x) - object model, units
 
 # python-pptx
 
-Version in this repo: **1.0.2** (from the Nix flake). Docs: https://python-pptx.readthedocs.io. Ready-made helpers built on it: `../pptx/scripts/kit.py`. Copy-paste snippets: [references/recipes.md](references/recipes.md).
+Version in this repo: **1.0.2** (from the Nix flake). Docs: https://python-pptx.readthedocs.io. Ready-made helpers built on it: `../pptx/scripts/pptx_kit.py`. Copy-paste snippets: [references/recipes.md](references/recipes.md).
 
 ## Object model
 
@@ -67,21 +67,21 @@ Presentation
 - **No duplicate API.** Copy the shape tree and re-create relationships (images, links); charts/OLE/SmartArt parts would be shared, so rebuild those instead (`kit.duplicate_slide` refuses them).
 - **Delete**: `prs.part.drop_rel(sldId.rId)` then remove the `sldId` element.
 - Placeholders: `slide.placeholders[idx]`; their position comes from the layout unless you set `left/top/width/height`.
-- Changing `slide_width/height` does **not** move anything: master and layout shapes stay where they were (rescale them, see `new_deck.resize`).
+- Changing `slide_width/height` does **not** move anything: master and layout shapes stay where they were (rescale them, see `pptx_new.resize`).
 - Internal links: `shape.click_action.target_slide = other_slide` (survives reordering). Copying a shape that has a link copies an `r:id` that belongs to the source slide: strip `a:hlinkClick` before re-linking.
 
 ## Limits → workaround
 
 | Not supported | Workaround |
 |---|---|
-| `.potx` templates | rewrite the content type in `[Content_Types].xml` (`new_deck.potx_to_pptx`) |
+| `.potx` templates | rewrite the content type in `[Content_Types].xml` (`pptx_new.potx_to_pptx`) |
 | `.ppt` (binary) | convert first: `soffice --headless --convert-to pptx file.ppt` |
 | Duplicate / delete / reorder slides | XML on `_sldIdLst` + relationships (kit) |
 | Arrowheads, dash styles on connectors | `a:tailEnd`; `line.dash_style` works |
 | Table borders, vertical cell text | `a:tcPr` children / attributes |
 | SVG / EMF pictures | `add_picture` raises: rasterise to PNG first, or reuse a slide that already has the image |
 | Animations, transitions, SmartArt editing | not supported: keep existing ones untouched, do not try to edit |
-| Rendering / measuring text | none: render to PNG and look (`pptx/scripts/render.sh`) |
+| Rendering / measuring text | none: render to PNG and look (`.agents/shared/render.sh`, via `just render`) |
 
 ## Raw XML safely
 

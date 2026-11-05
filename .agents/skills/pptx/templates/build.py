@@ -4,7 +4,7 @@
 Order inside the script:
   1. structure: insert / duplicate / delete / move slides (insert from the end so S[i] stays valid)
   2. text edits on existing slides: find(S[i], "start of text") then set_paras / replace / add_para
-  3. content of new slides: box, step, arrow, table, bar_chart... (see kit.py)
+  3. content of new slides: box, step, arrow, table, bar_chart... (see pptx_kit.py)
   4. page references and internal links last, once the slide order is final
 """
 
@@ -13,10 +13,10 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, os.environ.get("PPTX_KIT", str(HERE.parents[1] / ".agents/skills/pptx/scripts")))
+sys.path.insert(0, os.environ.get("PPTX_KIT", str(HERE.parents[2] / ".agents/skills/pptx/scripts")))
 
-from kit import *  # noqa: E402
 from pptx import Presentation  # noqa: E402
+from pptx_kit import *  # noqa: E402
 
 prs = Presentation(str(HERE / "source.pptx"))  # python-pptx is typed for str paths
 if (HERE / "theme.json").exists():

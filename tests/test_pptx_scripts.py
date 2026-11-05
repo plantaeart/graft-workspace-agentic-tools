@@ -1,9 +1,9 @@
 import zipfile
 
-import inventory
-import kit
-import new_deck
-import theme
+import pptx_inventory as inventory
+import pptx_kit as kit
+import pptx_new as new_deck
+import pptx_theme as theme
 from conftest import titled
 from pptx import Presentation
 

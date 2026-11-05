@@ -1,4 +1,4 @@
-import new_deck
+import pptx_new
 import pytest
 from pptx import Presentation
 
@@ -7,7 +7,7 @@ from pptx import Presentation
 def blank(tmp_path):
     """Path of a fresh 16:9 deck with no slides."""
     path = tmp_path / "blank.pptx"
-    new_deck.new_deck(path)
+    pptx_new.new_deck(path)
     return path
 
 

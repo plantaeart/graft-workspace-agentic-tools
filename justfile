@@ -1,136 +1,125 @@
-# pptx-agentic: deck working folders live in decks/<name>/ (git-ignored).
-# Destructive recipes ask for confirmation; agents pass `just --yes <recipe>`.
+# ---
+# name: Justifile
+# description: "workspace-agentic-tools: working folders live in work/<job>/<doc>/ (git-ignored); a job groups the documents (.pptx .docx .xlsx) of one task. Commands dispatch on the document's extension. Destructive recipes ask for confirmation; agents pass `just --yes <recipe>`."
+# ---
 
 set shell := ["bash", "-euo", "pipefail", "-c"]
 
-kit := justfile_directory() / ".agents/skills/pptx/scripts"
-skill := justfile_directory() / ".agents/skills/pptx"
-decks := justfile_directory() / "decks"
-skills_cli := "skills@1.7.4"
+work_py := justfile_directory() / ".agents/shared/work.py"
+work := justfile_directory() / "work"
 
-export PPTX_KIT := kit
-export PPTX_ROOT := justfile_directory()
+skills_cli := "skills@1.7.4"
 
 # List recipes
 default:
     @just --list --unsorted
 
-# Repo context for agents: app, environment, pinned versions, skills, recipes, decks, renderer
+# Repo context for agents: app, environment, pinned versions, skills, recipes, jobs, renderers
 context *args:
     python3 "{{justfile_directory()}}/.agents/skills/get-context/scripts/get_context.py" {{args}}
 
-# Check the Nix shell, the tools and the available renderer
+# Check the Nix shell, the tools and the available renderers
 setup:
     #!/usr/bin/env bash
     set -uo pipefail
     [[ -n ${IN_NIX_SHELL:-} || -n ${DIRENV_DIR:-} ]] && echo "nix shell: ok" || echo "nix shell: NOT loaded (run 'direnv allow')"
-    for t in python3 ruff node just git; do printf '%-8s %s\n' "$t" "$(command -v $t >/dev/null && $t --version 2>&1 | head -1 || echo MISSING)"; done
-    python3 -c "import pptx, lxml, PIL, pytest; print('python-pptx', pptx.__version__)"
-    if command -v powershell.exe >/dev/null && powershell.exe -NoProfile -Command "try{\$a=New-Object -ComObject PowerPoint.Application;\$a.Quit();'yes'}catch{'no'}" 2>/dev/null | tr -d '\r' | grep -qx yes; then
-      echo "renderer: PowerPoint (COM)"
-    else
-      echo "renderer: LibreOffice fallback (nix develop .#render, downloaded on first use)"
-    fi
-
-# Create decks/<name>/ from an existing deck: copy, build.py skeleton, theme, inventory, render of the original
-new name source: (_valid name)
-    #!/usr/bin/env bash
-    set -euo pipefail
-    d="{{decks}}/{{name}}"
-    [[ ! -e $d ]] || { echo "deck '{{name}}' already exists: $d" >&2; exit 1; }
-    src=$(realpath "{{source}}")
-    [[ -f $src && $src == *.pptx ]] || { echo "source must be an existing .pptx: {{source}}" >&2; exit 1; }
-    mkdir -p "$d/out" "$d/render"
-    cp "$src" "$d/source.pptx"
-    printf 'SOURCE=%q\n' "$src" > "$d/deck.env"
-    cp "{{skill}}/templates/build.py" "$d/build.py"
-    python3 "{{kit}}/theme.py" "$d/source.pptx" -o "$d/theme.json"
-    python3 "{{kit}}/inventory.py" "$d/source.pptx" -o "$d/inventory.md"
-    "{{kit}}/render.sh" "$d/source.pptx" "$d/render/original"
-    echo "deck '{{name}}' ready: edit $d/build.py, then 'just loop {{name}}'"
-
-# Create decks/<name>/ for a deck made from scratch (16:9 blank, or a .pptx/.potx template)
-blank name template="": (_valid name)
-    #!/usr/bin/env bash
-    set -euo pipefail
-    d="{{decks}}/{{name}}"
-    [[ ! -e $d ]] || { echo "deck '{{name}}' already exists: $d" >&2; exit 1; }
-    mkdir -p "$d/out" "$d/render"
-    python3 "{{kit}}/new_deck.py" "$d/source.pptx" {{ if template != "" { "--template " + quote(template) } else { "" } }}
-    echo "SOURCE=" > "$d/deck.env"
-    cp "{{skill}}/templates/build.py" "$d/build.py"
-    python3 "{{kit}}/theme.py" "$d/source.pptx" -o "$d/theme.json"
-    python3 "{{kit}}/inventory.py" "$d/source.pptx" -o "$d/inventory.md"
-    echo "deck '{{name}}' ready: edit $d/build.py, then 'just loop {{name}}'"
-
-# List decks with their source and last build
-list:
-    #!/usr/bin/env bash
-    shopt -s nullglob
-    dirs=("{{decks}}"/*/)
-    (( ${#dirs[@]} )) || { echo "no decks (create one with 'just new <name> <file.pptx>')"; exit 0; }
-    for d in "${dirs[@]}"; do
-      n=$(basename "$d"); src=$(source "$d/deck.env"; echo "${SOURCE:-<from scratch>}")
-      out="$d/out/$n.pptx"; built=$([[ -f $out ]] && date -r "$out" '+%F %R' || echo "never")
-      printf '%-24s built: %-16s source: %s\n' "$n" "$built" "$src"
+    for t in python3 ruff node just git pdftoppm; do printf '%-8s %s\n' "$t" "$(command -v $t >/dev/null && $t --version 2>&1 | head -1 || echo MISSING)"; done
+    python3 -c "import pptx, docx, openpyxl, xlsxwriter, lxml, PIL, pytest; print('python-pptx', pptx.__version__, '| python-docx', docx.__version__, '| openpyxl', openpyxl.__version__, '| xlsxwriter', xlsxwriter.__version__)"
+    for app in PowerPoint Word Excel; do
+      if command -v powershell.exe >/dev/null && powershell.exe -NoProfile -Command "try{\$a=New-Object -ComObject $app.Application;\$a.Quit();'yes'}catch{'no'}" 2>/dev/null | tr -d '\r' | grep -qx yes; then
+        echo "renderer $app: COM"
+      else
+        echo "renderer $app: LibreOffice fallback (nix develop .#render, downloaded on first use)"
+      fi
     done
 
-# Regenerate inventory.md from the source deck (or `out` for the built one)
-inventory name which="source": (_exists name)
-    python3 "{{kit}}/inventory.py" {{ if which == "out" { decks / name / "out" / name + ".pptx" } else { decks / name / "source.pptx" } }} -o "{{decks}}/{{name}}/inventory{{ if which == "out" { "-out" } else { "" } }}.md"
+# Add a document to job <job> from an existing .pptx/.docx/.xlsx: copy, build.py skeleton, theme, inventory, render of the original
+new job source:
+    python3 "{{work_py}}" new "{{job}}" "{{source}}"
 
-# Regenerate theme.json (style tokens) from the source deck
-theme name: (_exists name)
-    python3 "{{kit}}/theme.py" "{{decks}}/{{name}}/source.pptx" -o "{{decks}}/{{name}}/theme.json"
+# Add a document made from scratch to job <job>: name.pptx|docx|xlsx, optionally from a template (.potx/.dotx/.xltx or a document)
+blank job name template="":
+    python3 "{{work_py}}" blank "{{job}}" "{{name}}" "{{template}}"
 
-# Run build.py: source.pptx -> out/<name>.pptx
-build name: (_exists name)
-    python3 "{{decks}}/{{name}}/build.py"
+# List jobs and their documents with format, last build and source
+list:
+    python3 "{{work_py}}" list
 
-# Render out/<name>.pptx to render/out/slide-NN.png (RENDERER=auto|powerpoint|libreoffice)
-render name: (_exists name)
-    "{{kit}}/render.sh" "{{decks}}/{{name}}/out/{{name}}.pptx" "{{decks}}/{{name}}/render/out"
+# Regenerate inventory.md from the source document; doc may be omitted when the job has one
+inventory job doc="":
+    python3 "{{work_py}}" inventory "{{job}}" "{{doc}}"
+
+# Write inventory-out.md: the same inventory of the built document
+inventory-out job doc="":
+    python3 "{{work_py}}" inventory "{{job}}" "{{doc}}" out
+
+# Regenerate theme.json (style tokens) from the source document
+theme job doc="":
+    python3 "{{work_py}}" theme "{{job}}" "{{doc}}"
+
+# Write build_from_scratch.py (+ assets/): a script that recreates the source document from nothing, to read or edit (lossy: it lists what it could not reproduce)
+decompile job doc="":
+    python3 "{{work_py}}" decompile "{{job}}" "{{doc}}"
+
+# Run build.py: source.<ext> -> out/<doc>.<ext>
+build job doc="":
+    python3 "{{work_py}}" build "{{job}}" "{{doc}}"
+
+# Render the built document to PNG in render/out/ (RENDERER=auto|com|libreoffice)
+render job doc="":
+    python3 "{{work_py}}" render "{{job}}" "{{doc}}"
 
 # Render the untouched source to render/original/
-render-original name: (_exists name)
-    "{{kit}}/render.sh" "{{decks}}/{{name}}/source.pptx" "{{decks}}/{{name}}/render/original"
+render-original job doc="":
+    python3 "{{work_py}}" render "{{job}}" "{{doc}}" original
 
-# Check page references and internal links of the built deck
-check name: (_exists name)
-    python3 "{{kit}}/check_refs.py" "{{decks}}/{{name}}/out/{{name}}.pptx"
+# Format-specific checks of the built document (pptx page references and links; docx fields and references; xlsx recalculation and error cells)
+check job doc="":
+    python3 "{{work_py}}" check "{{job}}" "{{doc}}"
 
 # Edit loop: build, render, check
-loop name: (build name) (render name) (check name)
+loop job doc="": (build job doc) (render job doc) (check job doc)
 
-# Copy the built deck over the original file (the original is first saved as <file>_prev.pptx)
-[confirm("Overwrite the original file with the built deck? (a _prev copy is kept)")]
-publish name: (_exists name)
-    #!/usr/bin/env bash
-    set -euo pipefail
-    d="{{decks}}/{{name}}"; source "$d/deck.env"
-    [[ -n ${SOURCE:-} ]] || { echo "deck '{{name}}' was made from scratch: copy $d/out/{{name}}.pptx where you want it" >&2; exit 1; }
-    [[ -f $d/out/{{name}}.pptx ]] || { echo "nothing built yet: run 'just build {{name}}'" >&2; exit 1; }
-    prev="${SOURCE%.pptx}_prev.pptx"
-    [[ -f $SOURCE ]] && cp "$SOURCE" "$prev" && echo "saved original: $prev"
-    cp "$d/out/{{name}}.pptx" "$SOURCE" || { echo "copy failed: is the file open in PowerPoint?" >&2; exit 1; }
-    echo "published: $SOURCE"
+# Copy the built document over the original file (the original is first saved as <file>_prev.<ext>, kept from the first publish)
+[confirm("Overwrite the original file with the built document? (the first _prev backup is kept)")]
+publish job doc="":
+    python3 "{{work_py}}" publish "{{job}}" "{{doc}}"
 
-# Delete decks/<name>/ (the original file is never touched)
-[confirm("Delete this deck working folder?")]
-delete name: (_exists name)
-    rm -rf "{{decks}}/{{name}}" && echo "deleted deck '{{name}}'"
+# Delete work/<job>/<doc>/ (doc may be omitted when the job has one; original files are never touched)
+[confirm("Delete this document's working folder?")]
+delete job doc="":
+    python3 "{{work_py}}" delete "{{job}}" "{{doc}}"
 
-# Delete every deck working folder (original files are never touched)
-[confirm("Delete ALL deck working folders?")]
+# Delete work/<job>/ with ALL its documents (original files are never touched)
+[confirm("Delete this job and the working folders of ALL its documents?")]
+delete-job job:
+    python3 "{{work_py}}" delete-job "{{job}}"
+
+# Delete every working folder (original files are never touched)
+[confirm("Delete ALL working folders?")]
 delete-all:
-    rm -rf "{{decks}}" && echo "deleted all decks"
+    python3 "{{work_py}}" delete-all
 
-# Smoke test: build and render the demo deck from scratch (decks/demo)
+# Show what delete-job <job> (or delete-all, without job) would remove, flagging edited build scripts; deletes nothing
+delete-preview job="":
+    python3 "{{work_py}}" delete-preview "{{job}}"
+
+# Smoke test: build and render the demo deck from scratch (work/demo/demo)
 demo:
-    rm -rf "{{decks}}/demo"
-    just blank demo
-    cp "{{skill}}/examples/demo_build.py" "{{decks}}/demo/build.py"
+    rm -rf "{{work}}/demo"
+    just blank demo demo.pptx
+    cp "{{justfile_directory()}}/.agents/skills/pptx/examples/demo_build.py" "{{work}}/demo/demo/build.py"
     just loop demo
+
+# Smoke test of a multi-document job: a workbook from scratch, then a Word report that reads its values (work/demo-report)
+demo-report:
+    rm -rf "{{work}}/demo-report"
+    just blank demo-report sales.xlsx
+    cp "{{justfile_directory()}}/.agents/shared/examples/sales_build.py" "{{work}}/demo-report/sales/build.py"
+    just loop demo-report sales
+    just blank demo-report report.docx
+    cp "{{justfile_directory()}}/.agents/shared/examples/report_build.py" "{{work}}/demo-report/report/build.py"
+    just loop demo-report report
 
 # Lint, format-check and type-check the Python scripts (same checks as the editor)
 lint:
@@ -158,11 +147,3 @@ skills-add source +names:
 # Update the third-party skills and their lock entries
 skills-update:
     npx --yes {{skills_cli}} update -p -y
-
-[private]
-_valid name:
-    @[[ "{{name}}" =~ ^[a-z0-9][a-z0-9_-]*$ ]] || { echo "deck name must match [a-z0-9][a-z0-9_-]*" >&2; exit 1; }
-
-[private]
-_exists name: (_valid name)
-    @[[ -d "{{decks}}/{{name}}" ]] || { echo "no deck '{{name}}' (see 'just list')" >&2; exit 1; }

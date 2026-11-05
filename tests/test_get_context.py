@@ -14,8 +14,8 @@ def test_recipes_match_the_justfile():
 
 def test_recipe_parameters_and_confirmation_flag():
     items = {name: (params, doc) for name, params, doc in get_context.recipes(ROOT) or []}
-    assert items["new"][0] == "<name> <source>"
-    assert items["blank"][0] == "<name> [template]"
+    assert items["new"][0] == "<job> <source>"
+    assert items["blank"][0] == "<job> <name> [template]"
     assert "just --yes" in items["publish"][1] and "just --yes" not in items["build"][1]
 
 
@@ -47,13 +47,15 @@ def test_pins_come_from_the_lock_files(tmp_path):
     assert "npx skills@9.9.9" in text and "`x`: o/r" in text
 
 
-def test_decks_section_reports_source_and_build(tmp_path):
-    deck = tmp_path / "decks" / "q3"
-    (deck / "out").mkdir(parents=True)
-    (deck / "deck.env").write_text("SOURCE=/data/q3.pptx\n")
-    blank = tmp_path / "decks" / "draft"
-    blank.mkdir()
-    (blank / "deck.env").write_text("SOURCE=\n")
-    text = "\n".join(get_context.decks_section(tmp_path))
-    assert "`q3`: built never, source /data/q3.pptx" in text
-    assert "`draft`: built never, source (from scratch)" in text
+def test_jobs_section_reports_format_source_and_build(tmp_path):
+    doc = tmp_path / "work" / "q3" / "report"
+    (doc / "out").mkdir(parents=True)
+    (doc / "source.docx").touch()
+    (doc / "doc.env").write_text("SOURCE=/data/report.docx\n")
+    scratch = tmp_path / "work" / "q3" / "draft"
+    scratch.mkdir()
+    (scratch / "source.xlsx").touch()
+    (scratch / "doc.env").write_text("SOURCE=\n")
+    text = "\n".join(get_context.jobs_section(tmp_path))
+    assert "`q3/report` (.docx): built never, source /data/report.docx" in text
+    assert "`q3/draft` (.xlsx): built never, source (from scratch)" in text

@@ -1,5 +1,5 @@
-import check_refs
-import kit
+import pptx_check as check_refs
+import pptx_kit as kit
 from conftest import titled
 
 

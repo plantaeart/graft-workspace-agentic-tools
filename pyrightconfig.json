@@ -3,8 +3,15 @@
   "venvPath": ".",
   "venv": ".venv",
   "typeCheckingMode": "standard",
-  "include": [".agents/skills", "tests"],
-  "exclude": ["decks", ".direnv", "**/__pycache__"],
-  "extraPaths": [".agents/skills/pptx/scripts", ".agents/skills/get-context/scripts", "tests"],
+  "include": [".agents", "tests"],
+  "exclude": ["work", ".direnv", "**/__pycache__"],
+  "extraPaths": [
+    ".agents/shared",
+    ".agents/skills/pptx/scripts",
+    ".agents/skills/docx/scripts",
+    ".agents/skills/xlsx/scripts",
+    ".agents/skills/get-context/scripts",
+    "tests"
+  ],
   "reportMissingModuleSource": "none"
 }

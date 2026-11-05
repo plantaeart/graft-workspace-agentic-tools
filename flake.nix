@@ -1,5 +1,5 @@
 {
-  description = "pptx-agentic: agent skills and tooling to read, edit, create and check PowerPoint decks";
+  description = "workspace-agentic-tools: agent skills and tooling to read, edit, create and check Office documents (PowerPoint, Word, Excel)";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
@@ -12,7 +12,9 @@
       devShells = forAll (pkgs:
         let
           # Versioned attributes: `nix flake update` brings patches/minors, never a silent major jump.
-          python = pkgs.python314.withPackages (p: [ p.python-pptx p.lxml p.pillow p.pytest p.types-lxml ]);
+          python = pkgs.python314.withPackages (p: [
+            p.python-pptx p.python-docx p.openpyxl p.xlsxwriter   # one library per document format
+            p.lxml p.pillow p.pytest p.types-lxml ]);
           base = [
                     python
                     pkgs.ruff
@@ -20,13 +22,14 @@
                     pkgs.nodejs_26
                     pkgs.just
                     pkgs.git
+                    pkgs.poppler-utils   # pdftoppm: PDF pages -> PNG for docx/xlsx renders
                     pkgs.nil     # Nix language servers for flake.nix
                     pkgs.nixd ];
         in
         {
           default = pkgs.mkShell { packages = base; };
-          # LibreOffice is large: only pulled when the fallback renderer is used (scripts/render.sh).
-          render = pkgs.mkShell { packages = base ++ [ pkgs.libreoffice pkgs.poppler-utils ]; };
+          # LibreOffice is large: only pulled when the fallback renderer is used (.agents/shared/render.sh).
+          render = pkgs.mkShell { packages = base ++ [ pkgs.libreoffice ]; };
         });
     };
 }

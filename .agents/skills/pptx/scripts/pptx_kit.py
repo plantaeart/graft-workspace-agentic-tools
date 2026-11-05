@@ -3,8 +3,8 @@
 Import from a deck build script:
 
     sys.path.insert(0, os.environ["PPTX_KIT"])
-    from kit import *
-    use_theme("theme.json")          # palette produced by theme.py (optional)
+    from pptx_kit import *
+    use_theme("theme.json")          # palette produced by pptx_theme.py (optional)
 
 All positions and sizes are EMU ints (914400 per inch, 360000 per cm): use cm()/inch().
 Colours are 6-hex strings without '#'. Paragraph specs passed to box()/text():
@@ -42,7 +42,7 @@ T = {
 
 
 def use_theme(path):
-    """Load the 'palette' of a theme.json written by theme.py into T (missing keys keep defaults)."""
+    """Load the 'palette' of a theme.json written by pptx_theme.py into T (missing keys keep defaults)."""
     data = json.loads(Path(path).read_text(encoding="utf-8"))
     T.update({k: v for k, v in data.get("palette", {}).items() if v})
     return T

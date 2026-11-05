@@ -8,10 +8,10 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, os.environ.get("PPTX_KIT", str(HERE.parents[1] / ".agents/skills/pptx/scripts")))
+sys.path.insert(0, os.environ.get("PPTX_KIT", str(HERE.parents[2] / ".agents/skills/pptx/scripts")))
 
-from kit import *  # noqa: E402
 from pptx import Presentation  # noqa: E402
+from pptx_kit import *  # noqa: E402
 
 prs = Presentation(str(HERE / "source.pptx"))
 W, H = prs.slide_width, prs.slide_height
@@ -26,7 +26,7 @@ only_title = layout_named(prs, "Title Only")
 
 def content_slide(title):
     s = new_slide(prs, only_title, title)
-    t = s.shapes.title  # placed by the layout (new_deck rescales layouts to 16:9)
+    t = s.shapes.title  # placed by the layout (pptx_new rescales layouts to 16:9)
     assert t is not None
     for p in t.text_frame.paragraphs:
         for r in p.runs:

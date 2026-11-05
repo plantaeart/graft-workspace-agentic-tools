@@ -1,15 +1,15 @@
-# pptx-agentic
+# workspace-agentic-tools
 
-Agent skills and tooling to read, edit, create and visually check PowerPoint decks, for any `.pptx`. Built for [omp](https://omp.sh), which loads the skills from `.agents/skills/`.
+Agent skills and tooling to read, edit, create and visually check Office documents: PowerPoint (`.pptx`), Word (`.docx`) and Excel (`.xlsx`), each with its own Python library. The agent loads the tool that matches the user's need (a deck → `pptx`; update a Word report from a workbook → `docx` and `xlsx`); the tools stand alone and the agent decides the order. Built for [omp](https://omp.sh), which loads the skills from `.agents/skills/`.
 
 ## Skills
 
 | Skill | Use |
 |---|---|
-| `get-context` | Snapshot of the repo for an agent: app, environment and pinned versions, skills, every justfile recipe, decks, renderer (`just context`) |
-| `pptx` | Workflow: one working folder per deck, edit through a re-runnable `build.py`, render, check, publish |
-| `python-pptx` | The library: object model, text without losing formatting, shapes, tables, charts, slides, limits and raw-XML workarounds |
-| `slide-design` | What makes a great slide: message-first titles, pattern per message, template respect, hierarchy, honest data, checklist |
+| `get-context` | Snapshot of the repo for an agent: app, environment and pinned versions, skills, every justfile recipe, jobs, renderers (`just context`) |
+| `pptx` · `docx` · `xlsx` | Workflow per format: one working folder per document, edit through a re-runnable `build.py`, render, check, publish |
+| `python-pptx` · `python-docx` · `openpyxl` · `xlsxwriter` | The libraries: object model, preserving formatting, limits and raw-XML workarounds. `openpyxl` edits workbooks, `xlsxwriter` creates them from scratch (never both on one file) |
+| `slide-design` · `document-design` · `spreadsheet-design` | What makes a good slide / document / workbook: structure, patterns, honest data, checklist |
 | `grill-me` / `grilling` | [mattpocock/skills](https://github.com/mattpocock/skills) (MIT): interview to align on a plan before acting. Invoke `/skill:grill-me` (or `/skill:grilling`) |
 
 ## Prerequisites
@@ -19,63 +19,72 @@ Agent skills and tooling to read, edit, create and visually check PowerPoint dec
   ```bash
   echo 'source $HOME/.nix-profile/share/nix-direnv/direnvrc' >> ~/.config/direnv/direnvrc
   ```
-- Rendering: PowerPoint on Windows (used through COM from WSL, reference renderer), otherwise LibreOffice from the flake's `render` shell (downloaded on first use, fonts approximated)
+- Rendering: PowerPoint, Word and Excel on Windows (used through COM from WSL, reference renderers), otherwise LibreOffice from the flake's `render` shell (downloaded on first use, fonts approximated)
 
 ```bash
-cd pptx-agentic
-direnv allow      # loads the dev shell: python 3.14 + python-pptx/lxml/pillow/pytest, ruff, node 26, just
-just setup        # checks tools and renderer
+cd workspace-agentic-tools
+direnv allow      # loads the dev shell: python 3.14 + python-pptx/python-docx/openpyxl/xlsxwriter/lxml/pillow/pytest, poppler, ruff, node 26, just
+just setup        # checks tools and renderers
 ```
 
 Everything is pinned: `flake.lock` (nixpkgs revision, so every tool version), `skills-lock.json` (third-party skills), and the `skills` CLI version in the `justfile`. Upgrade deliberately with `nix flake update` / `just skills-update`.
 
-## Deck working folders
+## Working folders
 
-Each deck lives in `decks/<name>/` (git-ignored: client content never enters the repo). The original file is only copied in, and only overwritten by `just publish`.
+A **job** groups the documents of one task; each **document** has its own folder in `work/<job>/<doc>/` (git-ignored: client content never enters the repo). The original file is only copied in, and only overwritten by `just publish`. The format is the extension of `source.<ext>`.
 
 ```
-decks/<name>/
-  deck.env            SOURCE=<path of the original>
-  source.pptx         untouched copy; every build starts from it
-  build.py            all the changes for this deck
-  theme.json          palette, fonts, sizes, margins, layouts of the deck
-  inventory.md        slides, shapes, texts, tables, charts, links, notes
-  out/<name>.pptx     result
-  render/original/    PNGs of the original
+work/<job>/<doc>/
+  doc.env             SOURCE=<path of the original> (empty when made from scratch)
+  source.<ext>        untouched copy; every build starts from it
+  build.py            all the changes for this document
+  theme.json          style tokens (palette, fonts, sizes, margins...)
+  inventory.md        everything the document contains
+  out/<doc>.<ext>     result
+  render/original/    PNGs of the original (slide-NN / page-NN / sheet-NN)
   render/out/         PNGs of the result
 ```
 
 ## Commands
 
+Recipes dispatch on the file extension. `[doc]` can be left out when the job has a single document.
+
 | Command | What it does |
 |---|---|
-| `just context` | Repo snapshot: app, environment, pinned versions, skills, recipes, decks, renderer |
-| `just new <name> <file.pptx>` | Create a working folder from an existing deck |
-| `just blank <name> [template]` | Create a working folder for a deck made from scratch (16:9 blank or `.pptx`/`.potx` template) |
-| `just list` | Decks, last build, source |
-| `just inventory <name> [out]` · `just theme <name>` | Regenerate inventory / style tokens |
-| `just build <name>` | `build.py` → `out/<name>.pptx` |
-| `just render <name>` · `just render-original <name>` | PNG per slide (`RENDERER=auto\|powerpoint\|libreoffice`) |
-| `just check <name>` | Page references ("p. 12") and internal links vs real slides |
-| `just loop <name>` | build → render → check |
-| `just publish <name>` | Copy the result over the original, keeping `<file>_prev.pptx` (asks confirmation) |
-| `just delete <name>` · `just delete-all` | Remove working folders; originals untouched (asks confirmation) |
-| `just demo` | Smoke test: builds and renders a demo deck from scratch |
-| `just lint` · `just fmt` · `just test` | ruff and pytest on the scripts |
+| `just context` | Repo snapshot: app, environment, pinned versions, skills, recipes, jobs, renderers |
+| `just new <job> <file>` | Add a document to a job from an existing `.pptx`/`.docx`/`.xlsx` (the doc is named after the file) |
+| `just blank <job> <name.ext> [template]` | Add a document made from scratch (`.pptx`, `.docx`, `.xlsx`; optional template) |
+| `just list` | Jobs, their documents, format, last build, source |
+| `just inventory <job> [doc]` · `just inventory-out <job> [doc]` · `just theme <job> [doc]` | Regenerate inventory (source / built file) / style tokens |
+| `just decompile <job> [doc]` | Write `build_from_scratch.py` (+ `assets/`): a readable script that recreates the source document without editing it in place, to read, change and re-run. Lossy: it lists what it could not reproduce (`NOT REPRODUCED`). Never overwrites an existing script: it writes `build_from_scratch.new.py` instead |
+| `just build <job> [doc]` | `build.py` → `out/<doc>.<ext>` |
+| `just render <job> [doc]` · `just render-original <job> [doc]` | PNG per slide / page / sheet-page (`RENDERER=auto\|com\|libreoffice`) |
+| `just check <job> [doc]` | pptx: page references and links · docx: fields, references, leftovers · xlsx: error cells, missing cached values |
+| `just loop <job> [doc]` | build → render → check |
+| `just publish <job> [doc]` | Copy the result over the original; the first publish keeps `<file>_prev.<ext>`, later ones never overwrite it (asks confirmation) |
+| `just delete <job> [doc]` · `just delete-job <job>` · `just delete-all` | Remove one document / a job with all its documents / everything; originals untouched (asks confirmation) |
+| `just delete-preview [job]` | What `delete-job` (or `delete-all`, without job) would remove, with `build.py` marked EDITED or skeleton and generated scripts listed; deletes nothing |
+| `just demo` · `just demo-report` | Smoke tests: a deck from scratch; a workbook from scratch feeding a Word report (one job, two documents) |
+| `just lint` · `just fmt` · `just test` | ruff, basedpyright and pytest on the scripts |
 | `just skills-install` · `just skills-add <src> <skill>...` · `just skills-update` | Third-party skills, pinned CLI |
 
 Agents run confirmation recipes with `just --yes <recipe>`, only when asked.
 
-## Typical session
+## Typical sessions
 
 ```text
 you   > /skill:pptx update ~/Documents/quarterly-review.pptx: add a timeline slide after slide 4
-agent > just new quarterly-review ~/Documents/quarterly-review.pptx
-        reads inventory.md, theme.json, render/original/
-        edits decks/quarterly-review/build.py
-        just loop quarterly-review   (until the render is clean and check passes)
+agent > just new q3 ~/Documents/quarterly-review.pptx
+        reads work/q3/quarterly-review/{inventory.md,theme.json,render/original/}
+        edits work/q3/quarterly-review/build.py
+        just loop q3   (until the render is clean and check passes)
 you   > publish it
-agent > just --yes publish quarterly-review
+agent > just --yes publish q3
+
+you   > update the Word report with the figures of the new workbook
+agent > just new q3 ~/Documents/sales.xlsx ; just new q3 ~/Documents/report.docx
+        reads both inventories, edits report/build.py to pull values from sales/out with openpyxl
+        just loop q3 report
 ```
 
 ## Layout
@@ -85,11 +94,12 @@ flake.nix flake.lock .envrc     dev environment
 justfile                        commands
 ruff.toml pytest.ini tests/     quality of the scripts
 skills-lock.json                pinned third-party skills
+.agents/shared/                 work.py (jobs/docs lifecycle), render.sh + render.d/<fmt>.sh (renderers)
 .agents/skills/
   get-context/   SKILL.md, scripts/get_context.py
-  pptx/          SKILL.md, scripts/ (kit, inventory, theme, check_refs, render, new_deck), templates/, examples/
-  python-pptx/   SKILL.md, references/recipes.md
-  slide-design/  SKILL.md, references/patterns.md
+  pptx/ docx/ xlsx/                      SKILL.md, scripts/<fmt>_{kit,inventory,theme,check,new}.py, templates/
+  python-pptx/ python-docx/ openpyxl/ xlsxwriter/   SKILL.md, references/
+  slide-design/ document-design/ spreadsheet-design/
   grill-me/ grilling/
-decks/                          working folders (ignored)
+work/                           working folders (ignored)
 ```

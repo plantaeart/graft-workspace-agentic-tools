@@ -1,4 +1,4 @@
-import kit
+import pptx_kit as kit
 import pytest
 from conftest import titled
 from pptx import Presentation

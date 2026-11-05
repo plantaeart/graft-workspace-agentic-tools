@@ -1,7 +1,7 @@
 """Start a deck from scratch: from a template (.pptx or .potx) with its slides removed, or from the
 python-pptx default master resized to 16:9.
 
-Usage: python3 new_deck.py out.pptx [--template corporate.potx] [--keep-slides]
+Usage: python3 pptx_new.py out.pptx [--template corporate.potx] [--keep-slides]
 """
 
 import argparse

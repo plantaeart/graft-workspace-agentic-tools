@@ -1,6 +1,6 @@
 # Visual patterns
 
-Each entry: when to use it, how to lay it out on a 16:9 slide, which `kit.py` helpers build it, and the traps. Examples use a fictional project ("Migration du SI de facturation").
+Each entry: when to use it, how to lay it out on a 16:9 slide, which `pptx_kit.py` helpers build it, and the traps. Examples use a fictional project ("Migration du SI de facturation").
 
 Positions below assume the content area starts under the title and spans the deck's content bounds (`theme.json` → `content_bounds_emu`).
 

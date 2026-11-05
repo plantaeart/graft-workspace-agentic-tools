@@ -9,3 +9,5 @@ select = ["F", "E", "W", "I", "B", "UP", "SIM"]
 # Deck build scripts import the helper kit with `from kit import *` on purpose.
 "**/build.py" = ["F403", "F405"]
 "**/examples/*.py" = ["F403", "F405"]
+# Fixtures and dumps of the decompile round trips are long literals (XML, one-line summaries).
+"tests/test_*decompile.py" = ["E501"]

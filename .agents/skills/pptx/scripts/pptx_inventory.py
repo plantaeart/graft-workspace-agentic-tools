@@ -1,7 +1,7 @@
 """Inventory of a .pptx as markdown: per slide, its layout, every shape (type, name, position in cm,
 text), tables, chart data, click links and speaker notes. Read this before planning any edit.
 
-Usage: python3 inventory.py deck.pptx [-o inventory.md] [--slides 3,5-7]
+Usage: python3 pptx_inventory.py deck.pptx [-o inventory.md] [--slides 3,5-7]
 """
 
 import argparse

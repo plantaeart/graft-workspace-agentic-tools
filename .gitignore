@@ -1,5 +1,5 @@
-# Deck working folders hold client content: never versioned.
-decks/
+# Working folders hold client content: never versioned.
+work/
 .direnv/
 .venv
 __pycache__/

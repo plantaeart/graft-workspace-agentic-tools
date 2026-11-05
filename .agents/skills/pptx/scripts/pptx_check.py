@@ -2,7 +2,7 @@
 the target slide must exist, and a clickable reference must link to the slide it names.
 Prints one line per reference; exit code 1 when anything is wrong (usable in `just loop`).
 
-Usage: python3 check_refs.py deck.pptx [--pattern REGEX]
+Usage: python3 pptx_check.py deck.pptx [--pattern REGEX]
 """
 
 import argparse

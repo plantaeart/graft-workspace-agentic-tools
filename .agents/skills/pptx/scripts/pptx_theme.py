@@ -2,7 +2,7 @@
 actually used, content bounds, layouts. Writes theme.json with a suggested 'palette' that kit.use_theme()
 loads. The palette is a heuristic: check it against the renders and edit theme.json when needed.
 
-Usage: python3 theme.py deck.pptx [-o theme.json]
+Usage: python3 pptx_theme.py deck.pptx [-o theme.json]
 """
 
 import argparse
