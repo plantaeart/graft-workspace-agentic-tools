@@ -224,7 +224,8 @@ def bookmark_section(doc, where):
         if name.startswith("_Toc"):
             hidden += 1
         elif name != "_GoBack":
-            p = xp(b, "ancestor::w:p[1]")[0]
+            # a bookmark may sit between paragraphs (body or table level): report the next one
+            p = xp(b, "(ancestor::w:p | following::w:p)[1]")[0]
             out.append(f"- {name}: {where(p)} {one_line(''.join(xp(p, './/w:t/text()')), 60)}")
     if hidden:
         out.append(f"- {hidden} _Toc… anchors")

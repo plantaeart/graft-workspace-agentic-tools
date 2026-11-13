@@ -572,6 +572,22 @@ def test_flat_opc_to_docx_rebuilds_a_package_python_docx_opens(tmp_path, doc):
     assert [p.text for p in Document(str(out)).paragraphs] == ["Flat", "body"]
 
 
+def test_flat_opc_to_docx_keeps_a_root_element_that_follows_a_processing_instruction(tmp_path):
+    # Word exports SharePoint customXml parts as <?mso-contentType?> then the root element
+    pkg = "http://schemas.microsoft.com/office/2006/xmlPackage"
+    flat = (
+        f'<pkg:package xmlns:pkg="{pkg}"><pkg:part pkg:name="/customXml/item1.xml" pkg:contentType="application/xml">'
+        '<pkg:xmlData><?mso-contentType?><FormTemplates xmlns="urn:x"><Display>Doc</Display></FormTemplates>'
+        "</pkg:xmlData></pkg:part></pkg:package>"
+    ).encode()
+    out = tmp_path / "out.docx"
+    kit.flat_opc_to_docx(flat, out)
+    root = etree.fromstring(zipfile.ZipFile(out).read("customXml/item1.xml"))
+    pi = root.getprevious()
+    assert isinstance(pi, etree._ProcessingInstruction)
+    assert (root.tag, pi.target) == ("{urn:x}FormTemplates", "mso-contentType")
+
+
 def test_refresh_fields_warns_and_keeps_the_file_when_word_is_unavailable(tmp_path, doc, monkeypatch, capsys):
     path = tmp_path / "f.docx"
     doc.save(str(path))

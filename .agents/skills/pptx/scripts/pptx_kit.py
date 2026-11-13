@@ -357,7 +357,9 @@ def icon(slide, svg, cx, cy, size, color="primary"):
     key = (id(pkg), hashlib.sha1(blob).hexdigest()[:10], color)
     if key not in _svg_parts:
         uri = PackURI(f"/ppt/media/icon-{Path(svg).stem}-{key[1]}.svg")
-        _svg_parts[key] = Part(uri, "image/svg+xml", pkg, blob)
+        # a deck built earlier already holds this part (name = content hash): reuse it, a second breaks the zip
+        existing = next((p for p in pkg.iter_parts() if p.partname == uri), None)
+        _svg_parts[key] = existing or Part(uri, "image/svg+xml", pkg, blob)
     png = io.BytesIO()
     Image.new("RGBA", (8, 8), (0, 0, 0, 0)).save(png, "PNG")
     pic = slide.shapes.add_picture(png, Emu(cx - size // 2), Emu(cy - size // 2), Emu(size), Emu(size))

@@ -1001,7 +1001,10 @@ def flat_opc_to_docx(flat_xml, dst):
     for part in etree.fromstring(flat_xml):
         name, content_type, body = part.attrib[f"{PKG}name"], part.attrib[f"{PKG}contentType"], part[0]
         if body.tag == f"{PKG}xmlData":
-            data = etree.tostring(body[0], xml_declaration=True, encoding="UTF-8", standalone=True)
+            # every child, not just body[0]: customXml parts start with a <?mso-contentType?> PI before the root
+            data = b'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' + b"".join(
+                etree.tostring(c, encoding="UTF-8", xml_declaration=False, with_tail=False) for c in body
+            )
         else:
             data = base64.b64decode(body.text or "")
         parts.append((name.lstrip("/"), data))
