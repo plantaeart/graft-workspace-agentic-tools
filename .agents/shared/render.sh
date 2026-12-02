@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ---
 # name: render
-# description: "Render a .pptx/.docx/.xlsx (or template) to PNG: <out-dir>/<unit>-NN.png (unit = slide | page | sheet)."
+# description: "Render a .pptx/.docx/.xlsx/.odp/.odt/.ods (or template) to PNG: <out-dir>/<unit>-NN.png (unit = slide | page | sheet)."
 # ---
 # Usage: render.sh file out-dir [width-px]
 # RENDERER=auto (default) | com | libreoffice
@@ -30,7 +30,10 @@ case $ext in
   pptx | potx) fmt=pptx ;;
   docx | dotx) fmt=docx ;;
   xlsx | xltx) fmt=xlsx ;;
-  *) echo "render: unsupported file type .$ext (pptx, docx, xlsx)" >&2; exit 2 ;;
+  odp | otp) fmt=odp ;;
+  odt | ott) fmt=odt ;;
+  ods | ots) fmt=ods ;;
+  *) echo "render: unsupported file type .$ext (pptx, docx, xlsx, odp, odt, ods)" >&2; exit 2 ;;
 esac
 [[ -f $here/render.d/$fmt.sh ]] || { echo "render: no renderer for $fmt yet ($here/render.d/$fmt.sh)" >&2; exit 2; }
 # shellcheck source=/dev/null
@@ -54,7 +57,7 @@ ps() {
   return "$rc"
 }
 
-has_com() { command -v powershell.exe >/dev/null 2>&1 && [[ $(ps "try { \$a = New-Object -ComObject $COM_APP; \$a.Quit(); 'yes' } catch { 'no' }") == yes ]]; }
+has_com() { [[ -n $COM_APP ]] && command -v powershell.exe >/dev/null 2>&1 && [[ $(ps "try { \$a = New-Object -ComObject $COM_APP; \$a.Quit(); 'yes' } catch { 'no' }") == yes ]]; }
 
 # com_begin: Office cannot always open \\wsl.localhost paths, so work in the Windows temp folder.
 # Sets tmp_win / tmp_lin (the same folder), copies the document there as doc.<ext>, removes the folder on exit.
@@ -93,10 +96,12 @@ pdf_to_pngs() {
 render_libreoffice() {
   local tmp
   tmp=$(mktemp -d)
+  # own profile dir: parallel renders (and a running LibreOffice) would otherwise lock each other out
+  local lo=(--headless "-env:UserInstallation=file://$tmp/profile" --convert-to pdf --outdir "$tmp" "$file")
   if command -v soffice >/dev/null; then
-    soffice --headless --convert-to pdf --outdir "$tmp" "$file" >/dev/null
+    soffice "${lo[@]}" >/dev/null
   else
-    nix develop "$root#render" --command soffice --headless --convert-to pdf --outdir "$tmp" "$file" >/dev/null
+    nix develop "$root#render" --command soffice "${lo[@]}" >/dev/null
   fi
   pdf_to_pngs "$tmp"/*.pdf
   rm -rf "$tmp"
@@ -112,7 +117,7 @@ case $renderer in
     if has_com; then
       render_com
     else
-      echo "render: $COM_APP not available, using LibreOffice (fonts approximated)" >&2
+      [[ -z $COM_APP ]] || echo "render: $COM_APP not available, using LibreOffice (fonts approximated)" >&2
       render_libreoffice
     fi
     ;;

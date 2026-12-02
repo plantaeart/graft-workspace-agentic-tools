@@ -1,6 +1,6 @@
 ---
 name: slide-design
-description: What makes a great slide - message-first titles, choosing the visual pattern from the message, respecting the deck's template, hierarchy, density, honest data, anti-patterns and a final checklist. Use when planning, redesigning or reviewing slides.
+description: What makes a great slide - message-first titles, choosing the visual pattern from the message, respecting the deck's template, hierarchy, density, honest data, anti-patterns and a final checklist. Use when planning, redesigning or reviewing slides (.pptx or .odp).
 ---
 
 # Great slides

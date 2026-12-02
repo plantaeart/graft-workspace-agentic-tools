@@ -1,14 +1,15 @@
 # workspace-agentic-tools
 
-Agent skills and tooling to read, edit, create and visually check Office documents: PowerPoint (`.pptx`), Word (`.docx`) and Excel (`.xlsx`), each with its own Python library. The agent loads the tool that matches the user's need (a deck → `pptx`; update a Word report from a workbook → `docx` and `xlsx`); the tools stand alone and the agent decides the order. Built for [omp](https://omp.sh), which loads the skills from `.agents/skills/`.
+Agent skills and tooling to read, edit, create and visually check office documents in two families: Microsoft Office (PowerPoint `.pptx`, Word `.docx`, Excel `.xlsx`, each with its own Python library) and OpenDocument (Impress `.odp`, Writer `.odt`, Calc `.ods`, written natively as ODF XML). The agent asks which family the user wants for a new document, then loads the tool that matches the need (a deck → `pptx` or `odp`; update a Word report from a workbook → `docx` and `xlsx`); the tools stand alone and the agent decides the order. Built for [omp](https://omp.sh), which loads the skills from `.agents/skills/`.
 
 ## Skills
 
 | Skill | Use |
 |---|---|
 | `get-context` | Snapshot of the repo for an agent: app, environment and pinned versions, skills, every justfile recipe, jobs, renderers (`just context`) |
-| `pptx` · `docx` · `xlsx` | Workflow per format: one working folder per document, edit through a re-runnable `build.py`, render, check, publish |
+| `pptx` · `docx` · `xlsx` · `odp` · `odt` · `ods` | Workflow per format: one working folder per document, edit through a re-runnable `build.py`, render, check, publish |
 | `python-pptx` · `python-docx` · `openpyxl` · `xlsxwriter` | The libraries: object model, preserving formatting, limits and raw-XML workarounds. `openpyxl` edits workbooks, `xlsxwriter` creates them from scratch (never both on one file) |
+| `commit` · `ci-check` | Ship a change (one-line message in the repo's style, then commit, branch or PR, one question per step) · what "green" means here: `just lint` and `just test`, plus the SKILL.md frontmatter contract |
 | `slide-design` · `document-design` · `spreadsheet-design` | What makes a good slide / document / workbook: structure, patterns, honest data, checklist |
 | `slide-visual-design` | Make slides graphical, new or existing, in the deck's own palette: diagnosis, metaphors, icons, recurring actors, contact-sheet review |
 | `grill-me` / `grilling` | [mattpocock/skills](https://github.com/mattpocock/skills) (MIT): interview to align on a plan before acting. Invoke `/skill:grill-me` (or `/skill:grilling`) |
@@ -20,7 +21,7 @@ Agent skills and tooling to read, edit, create and visually check Office documen
   ```bash
   echo 'source $HOME/.nix-profile/share/nix-direnv/direnvrc' >> ~/.config/direnv/direnvrc
   ```
-- Rendering: PowerPoint, Word and Excel on Windows (used through COM from WSL, reference renderers), otherwise LibreOffice from the flake's `render` shell (downloaded on first use, fonts approximated)
+- Rendering: PowerPoint, Word and Excel on Windows (used through COM from WSL, reference renderers), otherwise LibreOffice from the flake's `render` shell (downloaded on first use, fonts approximated). OpenDocument files always render with LibreOffice
 
 ```bash
 cd workspace-agentic-tools
@@ -53,14 +54,14 @@ Recipes dispatch on the file extension. `[doc]` can be left out when the job has
 | Command | What it does |
 |---|---|
 | `just context` | Repo snapshot: app, environment, pinned versions, skills, recipes, jobs, renderers |
-| `just new <job> <file>` | Add a document to a job from an existing `.pptx`/`.docx`/`.xlsx` (the doc is named after the file) |
-| `just blank <job> <name.ext> [template]` | Add a document made from scratch (`.pptx`, `.docx`, `.xlsx`; optional template) |
+| `just new <job> <file>` | Add a document to a job from an existing `.pptx`/`.docx`/`.xlsx`/`.odp`/`.odt`/`.ods` (the doc is named after the file) |
+| `just blank <job> <name.ext> [template]` | Add a document made from scratch (`.pptx`, `.docx`, `.xlsx`, `.odp`, `.odt`, `.ods`; optional template) |
 | `just list` | Jobs, their documents, format, last build, source |
 | `just inventory <job> [doc]` · `just inventory-out <job> [doc]` · `just theme <job> [doc]` | Regenerate inventory (source / built file) / style tokens |
 | `just decompile <job> [doc]` | Write `build_from_scratch.py` (+ `assets/`): a readable script that recreates the source document without editing it in place, to read, change and re-run. Lossy: it lists what it could not reproduce (`NOT REPRODUCED`). Never overwrites an existing script: it writes `build_from_scratch.new.py` instead |
 | `just build <job> [doc]` | `build.py` → `out/<doc>.<ext>` |
 | `just render <job> [doc]` · `just render-original <job> [doc]` | PNG per slide / page / sheet-page (`RENDERER=auto\|com\|libreoffice`) |
-| `just check <job> [doc]` | pptx: page references and links · docx: fields, references, leftovers · xlsx: error cells, missing cached values |
+| `just check <job> [doc]` | pptx/odp: page references and links · docx/odt: fields, references, leftovers · xlsx/ods: error cells, missing cached values |
 | `just loop <job> [doc]` | build → render → check |
 | `just sheet <job> [doc] [pages]` | Contact sheets of the render (4 pages per image) in `render/sheet-N.png` |
 | `just icons <job> <names...>` | Fetch Lucide SVG icons (pinned, ISC) into `work/<job>/assets/icons/` |
@@ -68,6 +69,7 @@ Recipes dispatch on the file extension. `[doc]` can be left out when the job has
 | `just delete <job> [doc]` · `just delete-job <job>` · `just delete-all` | Remove one document / a job with all its documents / everything; originals untouched (asks confirmation) |
 | `just delete-preview [job]` | What `delete-job` (or `delete-all`, without job) would remove, with `build.py` marked EDITED or skeleton and generated scripts listed; deletes nothing |
 | `just demo` · `just demo-report` | Smoke tests: a deck from scratch; a workbook from scratch feeding a Word report (one job, two documents) |
+| `just demo-odp` · `just demo-odt` · `just demo-ods` | The same smoke tests for the OpenDocument formats (LibreOffice renders them) |
 | `just lint` · `just fmt` · `just test` | ruff, basedpyright and pytest on the scripts |
 | `just skills-install` · `just skills-add <src> <skill>...` · `just skills-update` | Third-party skills, pinned CLI |
 
@@ -100,9 +102,10 @@ skills-lock.json                pinned third-party skills
 .agents/shared/                 work.py (jobs/docs lifecycle), render.sh + render.d/<fmt>.sh (renderers)
 .agents/skills/
   get-context/   SKILL.md, scripts/get_context.py
-  pptx/ docx/ xlsx/                      SKILL.md, scripts/<fmt>_{kit,inventory,theme,check,new}.py, templates/
+  pptx/ docx/ xlsx/ odp/ odt/ ods/       SKILL.md, scripts/<fmt>_{kit,inventory,theme,check,new}.py, templates/
   python-pptx/ python-docx/ openpyxl/ xlsxwriter/   SKILL.md, references/
   slide-design/ slide-visual-design/ document-design/ spreadsheet-design/
+  commit/ ci-check/                      SKILL.md (commit also scripts/ship.sh)
   grill-me/ grilling/
 work/                           working folders (ignored)
 ```

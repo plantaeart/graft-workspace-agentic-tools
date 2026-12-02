@@ -1,6 +1,6 @@
 # ---
 # name: Justifile
-# description: "workspace-agentic-tools: working folders live in work/<job>/<doc>/ (git-ignored); a job groups the documents (.pptx .docx .xlsx) of one task. Commands dispatch on the document's extension. Destructive recipes ask for confirmation; agents pass `just --yes <recipe>`."
+# description: "workspace-agentic-tools: working folders live in work/<job>/<doc>/ (git-ignored); a job groups the documents (.pptx .docx .xlsx .odp .odt .ods) of one task. Commands dispatch on the document's extension. Destructive recipes ask for confirmation; agents pass `just --yes <recipe>`."
 # ---
 
 set shell := ["bash", "-euo", "pipefail", "-c"]
@@ -32,12 +32,13 @@ setup:
         echo "renderer $app: LibreOffice fallback (nix develop .#render, downloaded on first use)"
       fi
     done
+    printf '%-8s %s\n' soffice "$(command -v soffice >/dev/null && soffice --version 2>/dev/null | head -1 || echo "not on PATH: .odp/.odt/.ods render through 'nix develop .#render'")"
 
-# Add a document to job <job> from an existing .pptx/.docx/.xlsx: copy, build.py skeleton, theme, inventory, render of the original
+# Add a document to job <job> from an existing .pptx/.docx/.xlsx/.odp/.odt/.ods: copy, build.py skeleton, theme, inventory, render of the original
 new job source:
     python3 "{{work_py}}" new "{{job}}" "{{source}}"
 
-# Add a document made from scratch to job <job>: name.pptx|docx|xlsx, optionally from a template (.potx/.dotx/.xltx or a document)
+# Add a document made from scratch to job <job>: name.pptx|docx|xlsx|odp|odt|ods, optionally from a template (.potx/.dotx/.xltx/.otp/.ott/.ots or a document)
 blank job name template="":
     python3 "{{work_py}}" blank "{{job}}" "{{name}}" "{{template}}"
 
@@ -81,7 +82,7 @@ sheet job doc="" pages="":
 icons job +names:
     python3 "{{justfile_directory()}}/.agents/skills/pptx/scripts/pptx_icons.py" --dir "{{work}}/{{job}}/assets/icons" {{names}}
 
-# Format-specific checks of the built document (pptx page references and links; docx fields and references; xlsx recalculation and error cells)
+# Format-specific checks of the built document (pptx page references and links; docx fields and references; xlsx/ods recalculation and error cells; odp/odt as their Office counterparts)
 check job doc="":
     python3 "{{work_py}}" check "{{job}}" "{{doc}}"
 
@@ -118,6 +119,27 @@ demo:
     just blank demo demo.pptx
     cp "{{justfile_directory()}}/.agents/skills/pptx/examples/demo_build.py" "{{work}}/demo/demo/build.py"
     just loop demo
+
+# Smoke test: build and render the OpenDocument demo deck from scratch (work/demo-odp/demo)
+demo-odp:
+    rm -rf "{{work}}/demo-odp"
+    just blank demo-odp demo.odp
+    cp "{{justfile_directory()}}/.agents/skills/odp/examples/demo_build.py" "{{work}}/demo-odp/demo/build.py"
+    just loop demo-odp
+
+# Smoke test: build and render the OpenDocument demo report from scratch (work/demo-odt/demo)
+demo-odt:
+    rm -rf "{{work}}/demo-odt"
+    just blank demo-odt demo.odt
+    cp "{{justfile_directory()}}/.agents/skills/odt/examples/demo_build.py" "{{work}}/demo-odt/demo/build.py"
+    just loop demo-odt
+
+# Smoke test: build and render the OpenDocument demo workbook from scratch (work/demo-ods/demo)
+demo-ods:
+    rm -rf "{{work}}/demo-ods"
+    just blank demo-ods demo.ods
+    cp "{{justfile_directory()}}/.agents/skills/ods/examples/demo_build.py" "{{work}}/demo-ods/demo/build.py"
+    just loop demo-ods
 
 # Smoke test of a multi-document job: a workbook from scratch, then a Word report that reads its values (work/demo-report)
 demo-report:

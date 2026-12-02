@@ -1,6 +1,6 @@
 ---
 name: spreadsheet-design
-description: What makes a reliable, readable workbook - inputs/calculations/outputs separation, no constants buried in formulas, named ranges, consistent number formats and units, headers and freeze panes, no merged cells in data, charts with one message, pre-delivery checklist. Use when planning, building, extending or reviewing a spreadsheet.
+description: What makes a reliable, readable workbook - inputs/calculations/outputs separation, no constants buried in formulas, named ranges, consistent number formats and units, headers and freeze panes, no merged cells in data, charts with one message, pre-delivery checklist. Use when planning, building, extending or reviewing a spreadsheet (.xlsx or .ods).
 ---
 
 # Reliable workbooks

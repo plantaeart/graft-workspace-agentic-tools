@@ -1,6 +1,6 @@
 ---
 name: slide-visual-design
-description: Turn text-heavy slides into graphical ones, or build new graphical slides, in the deck's own palette - diagnose, agree on metaphors with the user, set a visual grammar (icons, recurring actors, status colours, section badge), draw with native shapes and SVG icons, review with contact sheets. Use when asked to make slides "more visual", "more designed", "more graphical", "more engaging", or to create slides that must persuade, not just inform.
+description: Turn text-heavy slides into graphical ones, or build new graphical slides, in the deck's own palette - diagnose, agree on metaphors with the user, set a visual grammar (icons, recurring actors, status colours, section badge), draw with native shapes and SVG icons, review with contact sheets. Use when asked to make slides "more visual", "more designed", "more graphical", "more engaging", in .pptx or .odp, or to create slides that must persuade, not just inform.
 ---
 
 # Graphical slides in the deck's own language

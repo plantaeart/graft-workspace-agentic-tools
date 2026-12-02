@@ -1,6 +1,6 @@
 ---
 name: get-context
-description: Snapshot of this repo before any work - what the app is, dev environment and pinned dependency versions, installed agent skills, every justfile recipe, existing jobs and documents (pptx, docx, xlsx) and available renderers. Use at the start of a session or when unsure which command, version or skill to use.
+description: Snapshot of this repo before any work - what the app is, dev environment and pinned dependency versions, installed agent skills, every justfile recipe, existing jobs and documents (pptx, docx, xlsx, odp, odt, ods) and available renderers. Use at the start of a session or when unsure which command, version or skill to use.
 ---
 
 # Get context

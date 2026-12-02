@@ -138,7 +138,10 @@ def jobs_section(root):
     jobs = sorted(j for j in (root / "work").glob("*/") if j.is_dir()) if (root / "work").exists() else []
     docs = [(j, d) for j in jobs for d in sorted(j.glob("*/")) if next(d.glob("source.*"), None)]
     if not docs:
-        return [*out, "- none (create with `just new <job> <file>` or `just blank <job> <name.pptx|docx|xlsx>`)"]
+        return [
+            *out,
+            "- none (create with `just new <job> <file>` or `just blank <job> <name.pptx|docx|xlsx|odp|odt|ods>`)",
+        ]
     for job, d in docs:
         ext = next(d.glob("source.*")).suffix
         env = d / "doc.env"
@@ -166,6 +169,7 @@ def renderer_section():
             out.append(f"- {app} through COM (reference)")
         else:
             out.append(f"- {app}: LibreOffice fallback (`nix develop .#render`, downloaded on first use)")
+    out.append("- OpenDocument (.odp, .odt, .ods): LibreOffice only (`soffice` on PATH, or `nix develop .#render`)")
     return out
 
 

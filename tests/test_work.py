@@ -131,3 +131,15 @@ def test_delete_preview_flags_edited_scripts_and_deletes_nothing(work_dir, capsy
     assert "notes (docx): build.py (skeleton), build_from_scratch.py (generated, may hold edits)" in out
     assert "also removed by delete-all: Stray" in out
     assert (work_dir / "j" / "deck" / "build.py").read_text() == "my edits" and (work_dir / "Stray").is_dir()
+
+
+@pytest.mark.parametrize(
+    ("ext", "fmt"),
+    [(".odp", "odp"), (".otp", "odp"), (".odt", "odt"), (".ott", "odt"), (".ods", "ods"), (".ots", "ods")],
+)
+def test_opendocument_files_dispatch_to_their_own_skill(work_dir, ext, fmt):
+    make_doc(work_dir, "j", "doc", ext)
+    doc = work.resolve("j")
+    assert doc.fmt == fmt
+    assert work.script(fmt, "new").name == f"{fmt}_new.py"
+    assert work.env()[f"{fmt.upper()}_KIT"].endswith(f"skills/{fmt}/scripts")

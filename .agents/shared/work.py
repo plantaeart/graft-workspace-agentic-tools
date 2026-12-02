@@ -1,4 +1,4 @@
-"""Job/document lifecycle behind the justfile: work/<job>/<doc>/ working folders for .pptx, .docx, .xlsx.
+"""Job/document lifecycle behind the justfile: work/<job>/<doc>/ folders for .pptx .docx .xlsx .odp .odt .ods.
 
 A job groups the documents of one task. A document folder holds: source.<ext> (untouched copy of the
 original), doc.env (SOURCE=<original path>, empty when made from scratch), build.py, theme.json,
@@ -34,8 +34,21 @@ WORK = ROOT / "work"
 SKILLS = ROOT / ".agents/skills"
 SHARED = ROOT / ".agents/shared"
 
-FORMATS = {".pptx": "pptx", ".potx": "pptx", ".docx": "docx", ".dotx": "docx", ".xlsx": "xlsx", ".xltx": "xlsx"}
-BLANK_EXTS = (".pptx", ".docx", ".xlsx")
+FORMATS = {
+    ".pptx": "pptx",
+    ".potx": "pptx",
+    ".docx": "docx",
+    ".dotx": "docx",
+    ".xlsx": "xlsx",
+    ".xltx": "xlsx",
+    ".odp": "odp",
+    ".otp": "odp",
+    ".odt": "odt",
+    ".ott": "odt",
+    ".ods": "ods",
+    ".ots": "ods",
+}
+BLANK_EXTS = (".pptx", ".docx", ".xlsx", ".odp", ".odt", ".ods")
 NAME = re.compile(r"^[a-z0-9][a-z0-9_-]*$")
 
 
@@ -112,7 +125,7 @@ def env():
     return {
         **os.environ,
         "WORKSPACE_ROOT": str(ROOT),
-        **{f"{f.upper()}_KIT": str(SKILLS / f / "scripts") for f in ("pptx", "docx", "xlsx")},
+        **{f"{f.upper()}_KIT": str(SKILLS / f / "scripts") for f in ("pptx", "docx", "xlsx", "odp", "odt", "ods")},
     }
 
 

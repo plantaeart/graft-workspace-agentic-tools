@@ -1,6 +1,6 @@
 ---
 name: document-design
-description: What makes a Word document readable and maintainable - heading hierarchy and numbering, styles instead of manual formatting, table conventions, captions and cross-references, lists, page layout, honest data, pre-delivery checklist. Use when planning, writing, extending or reviewing a report, letter, contract or any .docx.
+description: What makes a Word document readable and maintainable - heading hierarchy and numbering, styles instead of manual formatting, table conventions, captions and cross-references, lists, page layout, honest data, pre-delivery checklist. Use when planning, writing, extending or reviewing a report, letter, contract or any .docx or .odt.
 ---
 
 # Documents people can navigate and update
