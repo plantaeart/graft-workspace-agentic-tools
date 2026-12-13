@@ -16,7 +16,7 @@ default:
 
 # Repo context for agents: app, environment, pinned versions, skills, recipes, jobs, renderers
 context *args:
-    python3 "{{justfile_directory()}}/.agents/skills/get-context/scripts/get_context.py" {{args}}
+    bash "{{justfile_directory()}}/.agents/skills/afe-get-context/scripts/context.sh" {{args}}
 
 # Check the Nix shell, the tools and the available renderers
 setup:

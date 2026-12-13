@@ -6,10 +6,10 @@ Agent skills and tooling to read, edit, create and visually check office documen
 
 | Skill | Use |
 |---|---|
-| `get-context` | Snapshot of the repo for an agent: app, environment and pinned versions, skills, every justfile recipe, jobs, renderers (`just context`) |
+| `afe-get-context` | Snapshot of the repo for an agent: app, environment and pinned versions, skills, every justfile recipe, jobs, renderers (`just context`) |
 | `pptx` · `docx` · `xlsx` · `odp` · `odt` · `ods` | Workflow per format: one working folder per document, edit through a re-runnable `build.py`, render, check, publish |
 | `python-pptx` · `python-docx` · `openpyxl` · `xlsxwriter` | The libraries: object model, preserving formatting, limits and raw-XML workarounds. `openpyxl` edits workbooks, `xlsxwriter` creates them from scratch (never both on one file) |
-| `commit` · `ci-check` | Ship a change (one-line message in the repo's style, then commit, branch or PR, one question per step) · what "green" means here: `just lint` and `just test`, plus the SKILL.md frontmatter contract |
+| `afe-commit` · `afe-ci-check` | Ship a change (one-line message in the repo's style, then commit, branch or PR, one question per step) · what "green" means here: `just lint` and `just test`, plus the SKILL.md frontmatter contract |
 | `slide-design` · `document-design` · `spreadsheet-design` | What makes a good slide / document / workbook: structure, patterns, honest data, checklist |
 | `slide-visual-design` | Make slides graphical, new or existing, in the deck's own palette: diagnosis, metaphors, icons, recurring actors, contact-sheet review |
 | `grill-me` / `grilling` | [mattpocock/skills](https://github.com/mattpocock/skills) (MIT): interview to align on a plan before acting. Invoke `/skill:grill-me` (or `/skill:grilling`) |
@@ -101,11 +101,11 @@ ruff.toml pytest.ini tests/     quality of the scripts
 skills-lock.json                pinned third-party skills
 .agents/shared/                 work.py (jobs/docs lifecycle), render.sh + render.d/<fmt>.sh (renderers)
 .agents/skills/
-  get-context/   SKILL.md, scripts/get_context.py
+  afe-get-context/   SKILL.md, scripts/context.sh
   pptx/ docx/ xlsx/ odp/ odt/ ods/       SKILL.md, scripts/<fmt>_{kit,inventory,theme,check,new}.py, templates/
   python-pptx/ python-docx/ openpyxl/ xlsxwriter/   SKILL.md, references/
   slide-design/ slide-visual-design/ document-design/ spreadsheet-design/
-  commit/ ci-check/                      SKILL.md (commit also scripts/ship.sh)
+  afe-commit/ afe-ci-check/                      SKILL.md
   grill-me/ grilling/
 work/                           working folders (ignored)
 ```
