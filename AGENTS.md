@@ -6,7 +6,7 @@ What this repo does: it lets an agent read, create, edit and check office docume
 - edit an existing document (text, tables, charts, formulas, images) and update one from another, for example a Word report from a workbook;
 - design well: clear slides, readable documents, reliable workbooks, and graphical slides in the deck's own palette;
 - check its own work by rendering the result and looking at it before delivering;
-- interview the user to settle a plan first (`grill-me`, `grilling`).
+- interview the user to settle a plan first (`grilling`).
 
 The skills in `.agents/skills/` hold the how-to (`pptx`, `docx`, `xlsx` and `odp`, `odt`, `ods` for the workflow; `python-pptx`, `python-docx`, `openpyxl`, `xlsxwriter` for the Office libraries; `slide-design`, `slide-visual-design`, `document-design`, `spreadsheet-design` for quality, valid for both families). `afe-commit` and `afe-ci-check` cover shipping and verifying a change. Load the one that matches the request; they work alone and the order is up to you.
 

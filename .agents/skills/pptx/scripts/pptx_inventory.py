@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Inventory of a .pptx as markdown: per slide, its layout, every shape (type, name, position in cm,
 text), tables, chart data, click links and speaker notes. Read this before planning any edit.
 

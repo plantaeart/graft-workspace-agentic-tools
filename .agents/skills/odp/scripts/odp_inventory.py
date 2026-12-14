@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Inventory of an .odp as markdown: per slide, its layout, every shape (type, position in cm, text), tables, chart
 data, click links and speaker notes. Read this before planning any edit.
 

@@ -55,12 +55,6 @@
       "skillPath": "skills/core/afe-version/SKILL.md",
       "computedHash": "34f0ce3a839caa56ca6dd559d2fb221099d68337ab9c1d3b0cf2aba23846c3e5"
     },
-    "grill-me": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
-      "skillPath": "skills/productivity/grill-me/SKILL.md",
-      "computedHash": "9cdbb4b8f7a3aeaef82e6230c9e823500d4a8a1214c726cf342cf9829d34fc7d"
-    },
     "grilling": {
       "source": "mattpocock/skills",
       "sourceType": "github",

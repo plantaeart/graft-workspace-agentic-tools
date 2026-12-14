@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Start a document from scratch: from a template (.docx or .dotx) with its body content removed (styles, headers,
 footers and the last section's page setup stay), or from python-docx's default template set to A4, 2.5 cm margins.
 

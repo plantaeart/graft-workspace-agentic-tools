@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Fetch Lucide icons (ISC licence, https://lucide.dev/icons) as SVG files for pptx_kit.icon().
 
     python3 pptx_icons.py --dir work/<job>/assets/icons user sparkles shield-check

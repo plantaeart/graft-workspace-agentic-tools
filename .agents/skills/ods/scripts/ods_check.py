@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Check a built .ods: error cells (#REF!, #DIV/0!, Err:5xx), formulas never calculated (no cached value: run
 recalc), named ranges pointing at #REF!, formulas using sheets that do not exist. Informational only: formulas with
 hard-coded numbers. Prints one line per problem; exit code 1 when anything is wrong (usable in `just loop`).

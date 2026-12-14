@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Extract the style tokens of any .pptx: slide size, theme colours and fonts, colours and font sizes
 actually used, content bounds, layouts. Writes theme.json with a suggested 'palette' that kit.use_theme()
 loads. The palette is a heuristic: check it against the renders and edit theme.json when needed.

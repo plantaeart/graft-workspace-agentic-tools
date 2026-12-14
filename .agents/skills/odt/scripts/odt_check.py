@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Check an .odt for problems a reader would see. ERRORS (exit code 1): cross-references and links to bookmarks that
 do not exist, placeholder leftovers ({{ }}, TODO, Lorem ipsum, XXX), empty headings, a table of contents that does not
 list the document's headings, references without a cached result. WARNINGS: heading level jumps, runs of empty

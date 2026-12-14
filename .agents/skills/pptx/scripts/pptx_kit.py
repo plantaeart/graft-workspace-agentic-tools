@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Helpers to edit and extend .pptx decks with python-pptx while keeping the deck's own style.
 
 Import from a deck build script:

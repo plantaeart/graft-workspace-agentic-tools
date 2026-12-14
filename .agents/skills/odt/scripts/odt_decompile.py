@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Write a Python script that recreates an .odt from nothing but odt_kit calls: its styles and page layout (template),
 then every block in order (headings, paragraphs with their runs, lists, tables, captions, images copied to assets/,
 table of contents, page breaks, bookmarks, header and footer). Lossy by design: what the kit cannot express is listed

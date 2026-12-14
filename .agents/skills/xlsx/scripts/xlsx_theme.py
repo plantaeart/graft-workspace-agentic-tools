@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Extract the style tokens of any .xlsx: theme colours and fonts, fonts, fills, text and border colours
 actually used (first 2000 rows per sheet), header style, common number formats, typical column widths. Writes
 theme.json with a suggested 'palette' that xlsx_kit.use_theme() loads. The palette is a heuristic: check it

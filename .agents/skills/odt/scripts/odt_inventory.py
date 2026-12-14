@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Inventory of an .odt as markdown: page setup, styles in use, then every block in order (headings, paragraphs with
 their style, lists, tables with their cells, images, captions, links, fields, bookmarks, header and footer text).
 Read this before planning any edit.

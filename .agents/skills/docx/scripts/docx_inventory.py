@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Inventory of a .docx as markdown: review markup (tracked changes) first, page setup, heading outline, every
 body paragraph with its [index], style and text, tables, headers and footers, images, footnotes, bookmarks,
 content controls, fields, comments, text boxes. Read this before planning any edit.

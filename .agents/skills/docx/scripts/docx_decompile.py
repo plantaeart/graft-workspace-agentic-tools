@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Write a Python script that RECREATES a .docx/.dotx: one call per paragraph, run, table, image, field, section...
 It rebuilds the document instead of editing it, so you can change the script and rebuild the updated document.
 

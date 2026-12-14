@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Helpers to edit and extend .odt documents (OpenDocument Text) as raw ODF XML while keeping the document's own
 formatting. Counterpart of docx_kit.py: same names and call shapes where the concept maps.
 

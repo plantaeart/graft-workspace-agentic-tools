@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Inventory of an .ods as markdown: named ranges and tables, then per sheet its used range, freeze panes, merged
 cells, validations, conditional formats, charts, column widths, formula counts and a bounded dump of the top rows
 (value, formula, number format). Read this before any edit.

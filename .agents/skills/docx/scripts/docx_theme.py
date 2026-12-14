@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Extract the style tokens of any .docx: theme colours and fonts, default font, page setup per section, and for
 the styles that matter (Normal, Title, headings, lists, caption) and every style the document uses: font, size,
 colour, bold, spacing. Writes theme.json with a suggested 'palette' and 'fonts' that docx_kit.use_theme() loads.

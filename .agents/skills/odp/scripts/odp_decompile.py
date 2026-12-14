@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Write a Python script that recreates an .odp from nothing but odp_kit calls: its masters (template), slides,
 shapes, text runs, tables, charts and pictures (copied to assets/), to read and edit. Lossy by design: what the kit
 cannot express is listed in the script header and as `# not reproduced:` comments.

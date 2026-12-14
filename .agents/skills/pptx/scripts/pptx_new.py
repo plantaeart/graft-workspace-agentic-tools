@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Start a deck from scratch: from a template (.pptx or .potx) with its slides removed, or from the
 python-pptx default master resized to 16:9.
 

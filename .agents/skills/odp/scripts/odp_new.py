@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Start a deck from scratch: a 16:9 (33.867 x 19.05 cm, like the pptx kit) OpenDocument presentation with four named
 master pages (Title Slide, Title Only, Title and Content, Blank), or a copy of a template (.otp or .odp) with its slides
 removed. The result is a plain .odp, never a template mimetype.
