@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Helpers to edit and extend .docx documents with python-docx while keeping the document's own formatting.
 
 Import from a document build script:

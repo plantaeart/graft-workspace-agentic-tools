@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Helpers to edit and build .ods workbooks (OpenDocument Calc) as raw ODF XML while keeping the workbook's own style.
 Counterpart of xlsx_kit.py: same names and call shapes where the concept maps.
 

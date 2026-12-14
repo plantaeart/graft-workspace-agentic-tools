@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Start a document from scratch: an A4 OpenDocument text with the usual named styles (Heading 1-3, Title, Text body,
 Caption, Contents, Header/Footer, Hyperlink, bullet list), or a copy of a template (.ott or .odt) with its body
 emptied. The result is a plain .odt, never a template mimetype.

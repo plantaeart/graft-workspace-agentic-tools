@@ -170,7 +170,7 @@ test *args:
 skills-install:
     npx --yes {{skills_cli}} experimental_install
 
-# Add skills from a source, e.g. `just skills-add mattpocock/skills grill-me`
+# Add skills from a source, e.g. `just skills-add mattpocock/skills grilling`
 skills-add source +names:
     npx --yes {{skills_cli}} add {{source}} {{ prepend("-s ", names) }} -a universal -y --copy
 

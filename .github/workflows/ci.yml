@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The same pinned flake contributors get from direnv.
+      - name: Install Nix
+        uses: cachix/install-nix-action@75c75c31ebece974e48ebc36b4ad125bd97bd97b # v31.11.3
+
+      # .envrc does this link locally; basedpyright reads packages through it.
+      - name: Link the shell's Python as .venv
+        run: nix develop -c bash -c 'ln -sfn "$(dirname "$(dirname "$(readlink -f "$(command -v python3)")")")" .venv'
+
+      - name: Lint
+        run: nix develop -c bash -c 'ruff check . && ruff format --check .'
+
+      - name: Type-check
+        run: nix develop -c basedpyright
+
+      - name: Test
+        run: nix develop -c pytest
+
+  lint-skills:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Nix
+        uses: cachix/install-nix-action@75c75c31ebece974e48ebc36b4ad125bd97bd97b # v31.11.3
+
+      # Same script the repo runs locally; skills-ref is installed with uv, pinned by commit.
+      - name: Validate skills
+        run: |
+          nix develop -c bash -c '
+            uv tool install git+https://github.com/agentskills/agentskills.git@69ef37e9424c0a7ea9dd2293b559e43ec8176379#subdirectory=skills-ref
+            PATH="$(uv tool dir --bin):$PATH" bash .agents/skills/afe-ci-check/scripts/validate-skills.sh
+          '

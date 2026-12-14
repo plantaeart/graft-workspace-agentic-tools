@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Check every in-deck page reference ("p. 12", "p. 3-5", "slide 7", "page 4") against the deck:
 the target slide must exist, and a clickable reference must link to the slide it names.
 Prints one line per reference; exit code 1 when anything is wrong (usable in `just loop`).

@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Check a .docx for problems a reader would see. ERRORS (exit code 1): REF/PAGEREF/HYPERLINK targets that are
 not bookmarks, placeholder leftovers ({{ }}, TODO, Lorem ipsum, XXX, unfilled content controls), empty headings,
 a TOC that does not list the document's headings, fields without a cached result. WARNINGS: heading level jumps,

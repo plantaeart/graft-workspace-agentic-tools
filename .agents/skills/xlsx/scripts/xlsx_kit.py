@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Helpers to edit and extend .xlsx workbooks with openpyxl while keeping the workbook's own style, and to
 recalculate them through Excel. openpyxl edits existing files; xlsxwriter (not used here) only creates new ones.
 

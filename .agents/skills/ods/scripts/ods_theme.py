@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Extract the style tokens of any .ods: fonts, fills, text colours and font sizes actually used, the number formats
 in use, default column widths and a suggested 'palette' that ods_kit.use_theme() loads. The palette is a heuristic:
 check it against the renders and edit theme.json when needed.

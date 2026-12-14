@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Write a Python script that recreates a .pptx/.potx: one readable call per slide element (see pptx_rebuild.py).
 
 The script uses the source file as a TEMPLATE (slide size, masters, layouts, theme, styles, notes master) with its

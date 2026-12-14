@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Write a Python script that recreates an .ods from nothing but ods_kit calls: sheets, values and formulas, cell
 styles (grouped into ranges), number formats, column widths, merged cells, freeze panes, named ranges, drop-down
 lists, conditional fills, tables and charts. Lossy by design: what the kit cannot express is listed in the script

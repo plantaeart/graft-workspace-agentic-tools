@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Runtime of the scripts written by pptx_decompile.py: one call per slide element, with the values the file holds.
 
     from pptx_rebuild import *

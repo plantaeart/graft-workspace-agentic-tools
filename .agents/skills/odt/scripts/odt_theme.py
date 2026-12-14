@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Extract the style tokens of any .odt: page size and margins, fonts, colours and font sizes actually used, the
 named paragraph styles with their size and colour, and a suggested 'palette' that odt_kit.use_theme() loads.
 The palette is a heuristic: check it against the renders and edit theme.json when needed.

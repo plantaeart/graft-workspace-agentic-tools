@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Helpers to build and edit .odp decks (OpenDocument Impress) as raw ODF XML while keeping the deck's own style.
 Counterpart of pptx_kit.py: same names, same call shapes, cm and pt instead of EMU.
 

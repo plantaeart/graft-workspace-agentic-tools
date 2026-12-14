@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Inventory of an .xlsx as markdown: the objects openpyxl would lose (read this first), named ranges, and per
 sheet its used range, freeze panes, merged cells, tables, validations, conditional formats, column widths,
 formula counts and a bounded dump of the top rows (value, formula, number format). Read this before any edit.

@@ -1,5 +1,7 @@
 # workspace-agentic-tools
 
+[![CI](https://github.com/plantaeart/graft-workspace-agentic-tools/actions/workflows/ci.yml/badge.svg)](https://github.com/plantaeart/graft-workspace-agentic-tools/actions/workflows/ci.yml)
+
 Agent skills and tooling to read, edit, create and visually check office documents in two families: Microsoft Office (PowerPoint `.pptx`, Word `.docx`, Excel `.xlsx`, each with its own Python library) and OpenDocument (Impress `.odp`, Writer `.odt`, Calc `.ods`, written natively as ODF XML). The agent asks which family the user wants for a new document, then loads the tool that matches the need (a deck → `pptx` or `odp`; update a Word report from a workbook → `docx` and `xlsx`); the tools stand alone and the agent decides the order. Built for [omp](https://omp.sh), which loads the skills from `.agents/skills/`.
 
 ## Skills
@@ -12,7 +14,7 @@ Agent skills and tooling to read, edit, create and visually check office documen
 | `afe-commit` · `afe-ci-check` | Ship a change (one-line message in the repo's style, then commit, branch or PR, one question per step) · what "green" means here: `just lint` and `just test`, plus the SKILL.md frontmatter contract |
 | `slide-design` · `document-design` · `spreadsheet-design` | What makes a good slide / document / workbook: structure, patterns, honest data, checklist |
 | `slide-visual-design` | Make slides graphical, new or existing, in the deck's own palette: diagnosis, metaphors, icons, recurring actors, contact-sheet review |
-| `grill-me` / `grilling` | [mattpocock/skills](https://github.com/mattpocock/skills) (MIT): interview to align on a plan before acting. Invoke `/skill:grill-me` (or `/skill:grilling`) |
+| `grilling` | [mattpocock/skills](https://github.com/mattpocock/skills) (MIT): interview to align on a plan before acting. Invoke `/skill:grilling` |
 
 ## Prerequisites
 
@@ -106,6 +108,10 @@ skills-lock.json                pinned third-party skills
   python-pptx/ python-docx/ openpyxl/ xlsxwriter/   SKILL.md, references/
   slide-design/ slide-visual-design/ document-design/ spreadsheet-design/
   afe-commit/ afe-ci-check/                      SKILL.md
-  grill-me/ grilling/
+  grilling/
 work/                           working folders (ignored)
 ```
+
+## Licence
+
+[MIT](LICENSE)

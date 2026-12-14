@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Generate a Python script that RECREATES an .xlsx/.xltx from nothing with xlsxwriter, so the workbook can be
 changed by editing the script and rebuilt (the original is never edited in place). The script is organised by
 sheet (`# sheet 2: "Budget"`), defines every cell format once (`F1 = wb.add_format({...})`) and writes one call

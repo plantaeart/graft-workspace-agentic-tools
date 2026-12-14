@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Runtime of the scripts written by docx_decompile.py: one call per document element, explicit values.
 
     doc = open_template("source.docx")          # the document with its body emptied: styles, numbering, headers,

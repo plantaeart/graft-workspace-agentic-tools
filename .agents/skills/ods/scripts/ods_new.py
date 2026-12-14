@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Start a workbook from scratch: an OpenDocument spreadsheet with one empty sheet, or a copy of a template (.ots or
 .ods) converted to a plain workbook (its sheets, styles and names are kept, like xlsx_new does for .xltx).
 

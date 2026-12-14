@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Start a workbook from scratch: an empty workbook with one sheet (xlsxwriter), or a copy of a template
 (.xltx or .xlsx) converted to a plain workbook.
 
