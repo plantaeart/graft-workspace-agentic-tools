@@ -22,6 +22,7 @@
                     pkgs.nodejs_26
                     pkgs.just
                     pkgs.git
+                    pkgs.gh
                     pkgs.poppler-utils   # pdftoppm: PDF pages -> PNG for docx/xlsx renders
                     pkgs.curl    # `just icons` (Python's TLS check rejects some proxy CAs that curl accepts)
                     pkgs.uv      # skills-ref and the skill-check security scan (CI, `just` skill validation)
