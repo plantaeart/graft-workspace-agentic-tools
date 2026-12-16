@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/logo.svg" alt="Graft logo: a smiling document holding a pen" width="128">
+</p>
+
 # workspace-agentic-tools
 
 [![CI](https://github.com/plantaeart/graft-workspace-agentic-tools/actions/workflows/ci.yml/badge.svg)](https://github.com/plantaeart/graft-workspace-agentic-tools/actions/workflows/ci.yml)
