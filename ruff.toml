@@ -1,5 +1,7 @@
 target-version = "py314"
 line-length = 120
+# Pinned third-party skills (skills-lock.json) are reinstalled, never edited: their own repo lints them.
+extend-exclude = [".agents/skills/afe-*"]
 
 [lint]
 # pyflakes, pycodestyle, isort, bugbear, pyupgrade, simplify

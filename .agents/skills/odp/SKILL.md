@@ -28,6 +28,7 @@ work/<job>/<doc>/
 | Edit loop | edit `work/<job>/<doc>/build.py`, then `just loop <job> [doc]` (build → render → check) |
 | Review the whole deck | `just sheet <job> [doc] [pages]` |
 | Icons | `just icons <job> <names...>` (Lucide SVG), drawn with `icon()` |
+| Graphical components | `C = bind(odp_kit)` then `C.card`, `C.flow`, `C.lanes`, `C.legend`… (shared with pptx); catalogue: `just gallery odp`, see **slide-visual-design** `references/components.md` |
 | Re-read structure | `just inventory <job> [doc]` (`inventory-out` for the built file), `just theme <job> [doc]` |
 | Recreate from an existing deck | `just decompile <job> [doc]` → `build_from_scratch.py` (see *Reverse*) |
 | Deliver | `just --yes publish <job> [doc]` (original saved as `<file>_prev.odp`) |
@@ -64,7 +65,7 @@ Rules (as in pptx): structure first and insert from the end; find shapes by text
 
 ## 3. QA loop (required)
 
-`just loop <job> [doc]` builds, renders with LibreOffice (the only renderer for ODF; fonts may be substituted, so text fit is approximate) and runs `odp_check` (exit 1 on a wrong page reference or link). Review with `just sheet`, then look at every changed or new slide PNG at full size: overflow, split words in chevrons or pills, overlaps, contrast, leftover placeholders. Fix in `build.py`, re-run.
+`just loop <job> [doc]` builds, renders with LibreOffice (the only renderer for ODF; fonts may be substituted, so text fit is approximate) and runs `odp_check`: page references and links, then the geometry lint (split words, overflow into other text: errors; title wraps, overlaps, off-slide: warnings). Exit 1 on any error. Review with `just sheet`, then look at every changed or new slide PNG at full size: overflow, split words in chevrons or pills, overlaps, contrast, leftover placeholders. Fix in `build.py`, re-run.
 
 ## 4. Hand-off
 
@@ -83,7 +84,7 @@ All run in the repo's Nix shell. Shared code is in `.agents/shared/` (`odf_core.
 | `scripts/odp_inventory.py deck.odp [-o md] [--slides 2,4-6]` | Markdown inventory |
 | `scripts/odp_theme.py deck.odp [-o json]` | Style tokens + suggested palette |
 | `scripts/odp_kit.py` | Import in build.py |
-| `scripts/odp_check.py deck.odp` | Page references vs slides and link targets |
+| `scripts/odp_check.py deck.odp [--no-lint]` | Page references vs slides and link targets, then `.agents/shared/slide_lint.py` |
 | `scripts/odp_new.py out.odp [--template t.otp]` | Empty deck: 16:9 blank or template without its slides |
 | `scripts/odp_decompile.py deck.odp -o script.py` | Script that recreates the deck |
 | `templates/build.py` | Skeleton copied into each deck folder |

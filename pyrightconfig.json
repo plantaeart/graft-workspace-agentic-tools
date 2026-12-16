@@ -4,7 +4,7 @@
   "venv": ".venv",
   "typeCheckingMode": "standard",
   "include": [".agents", "tests"],
-  "exclude": ["work", ".direnv", "**/__pycache__"],
+  "exclude": ["work", ".direnv", "**/__pycache__", ".agents/skills/afe-*"],
   "extraPaths": [
     ".agents/shared",
     ".agents/skills/pptx/scripts",

@@ -7,10 +7,11 @@ Import from a deck build script:
     from pptx_kit import *
     use_theme("theme.json")          # palette produced by pptx_theme.py (optional)
 
-All positions and sizes are EMU ints (914400 per inch, 360000 per cm): use cm()/inch().
+All positions and sizes are EMU ints (914400 per inch, 360000 per cm): use cm()/inch(); line widths too: pt().
 Colours are 6-hex strings without '#'. Paragraph specs passed to box()/text():
-    paras = [[(text, size_pt, bold, color_or_None[, align "l"|"c"|"r"]), ...run...], ...paragraph...]
-A None colour picks a readable ink for the fill (ink()).
+    paras = [[(text, size_pt, bold, color_or_None[, align "l"|"c"|"r"[, font]]), ...run...], ...paragraph...]
+A None colour picks a readable ink for the fill (ink()); font is a family name (e.g. "Consolas"), None = theme font.
+Graphical components (cards, flows, lanes, legends ...) working on both pptx and odp: .agents/shared/slide_components.
 """
 
 import copy
@@ -60,6 +61,11 @@ def cm(v):
 
 def inch(v):
     return int(Inches(v))
+
+
+def pt(v):
+    """Line width in points -> EMU (box line_w, arrow w)."""
+    return int(Pt(v))
 
 
 def cols(n, x0, width, gap):
@@ -179,11 +185,21 @@ def fill_paras(tf, paras, space_after=2):
             r.font.size = Pt(size)
             r.font.bold = bold
             r.font.color.rgb = _rgb(color or tf._parent_fill_ink)
+            if len(run) > 5 and run[5]:
+                r.font.name = run[5]
         p.alignment = {"l": PP_ALIGN.LEFT, "c": PP_ALIGN.CENTER, "r": PP_ALIGN.RIGHT}[align]
 
 
 BOX_PAD = (108000, 18000, 90000, 18000)  # left, top, right, bottom insets (EMU) of box() text
 NO_PAD = (0, 0, 0, 0)
+# Shape names shared with odp_kit, so the same call works on both formats.
+SHAPE_NAMES = {
+    "round": MSO_SHAPE.ROUNDED_RECTANGLE,
+    "rect": MSO_SHAPE.RECTANGLE,
+    "oval": MSO_SHAPE.OVAL,
+    "chevron": MSO_SHAPE.CHEVRON,
+    "pentagon": MSO_SHAPE.PENTAGON,
+}
 
 
 def box(
@@ -202,8 +218,10 @@ def box(
     anchor="ctr",
     ins=BOX_PAD,
 ):
-    """Shape with optional text. fill/line accept palette keys ('primary') or hex; None = no fill/line."""
+    """Shape with optional text. fill/line accept palette keys ('primary') or hex; None = no fill/line.
+    shape: an MSO_SHAPE or a name shared with odp_kit: 'round' | 'rect' | 'oval' | 'chevron' | 'pentagon'."""
     fill, line = (T.get(fill, fill) if fill else None), (T.get(line, line) if line else None)
+    shape = SHAPE_NAMES[shape] if isinstance(shape, str) else shape
     s = slide.shapes.add_shape(shape, Emu(x), Emu(y), Emu(w), Emu(h))
     if shape == MSO_SHAPE.ROUNDED_RECTANGLE:
         s.adjustments[0] = radius

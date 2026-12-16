@@ -61,10 +61,12 @@ def resize(prs, width, height):
     for master in prs.slide_masters:
         for container in (master, *master.slide_layouts):
             for sh in container.shapes:
-                if None in (sh.left, sh.top, sh.width, sh.height):
+                # A layout placeholder without its own xfrm inherits the master's (scaled once, there). Setting
+                # one coordinate on it would create an xfrm with the other three at 0.
+                if not sh._element.xpath("./p:spPr/a:xfrm | ./p:grpSpPr/a:xfrm | ./p:xfrm"):
                     continue
-                sh.left, sh.width = round(sh.left * sx), round(sh.width * sx)
-                sh.top, sh.height = round(sh.top * sy), round(sh.height * sy)
+                x, y, w, h = sh.left, sh.top, sh.width, sh.height
+                sh.left, sh.top, sh.width, sh.height = round(x * sx), round(y * sy), round(w * sx), round(h * sy)
     prs.slide_width, prs.slide_height = width, height
 
 

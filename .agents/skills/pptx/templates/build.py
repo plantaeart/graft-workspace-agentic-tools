@@ -14,9 +14,14 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, os.environ.get("PPTX_KIT", str(HERE.parents[2] / ".agents/skills/pptx/scripts")))
+sys.path.insert(0, str(HERE.parents[2] / ".agents/shared"))
 
+import pptx_kit  # noqa: E402
 from pptx import Presentation  # noqa: E402
 from pptx_kit import *  # noqa: E402
+from slide_components import bind  # noqa: E402
+
+C = bind(pptx_kit)  # graphical components: C.card, C.flow, C.lanes, C.legend ... (`just gallery`)
 
 prs = Presentation(str(HERE / "source.pptx"))  # python-pptx is typed for str paths
 if (HERE / "theme.json").exists():

@@ -1,16 +1,21 @@
 #!/usr/bin/env python3
 """Check every in-deck page reference ("p. 12", "p. 3-5", "slide 7", "page 4") against the deck:
 the target slide must exist, and a clickable reference must link to the slide it names.
-Prints one line per reference; exit code 1 when anything is wrong (usable in `just loop`).
+Then the geometry lint (.agents/shared/slide_lint.py): text overflow, split words, title wraps, overlaps.
+Prints one line per finding; exit code 1 on a wrong reference or a lint error (usable in `just loop`).
 
-Usage: python3 pptx_check.py deck.pptx [--pattern REGEX]
+Usage: python3 pptx_check.py deck.pptx [--pattern REGEX] [--no-lint]
 """
 
 import argparse
 import re
 import sys
+from pathlib import Path
 
 from pptx import Presentation
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "shared"))
+import slide_lint  # noqa: E402
 
 DEFAULT_PATTERN = r"\b(?:p\.|pp\.|page|slide|diapositive)\s*(\d+)(?:\s*[-–]\s*(\d+))?"
 
@@ -62,11 +67,14 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("deck")
     ap.add_argument("--pattern", default=DEFAULT_PATTERN)
+    ap.add_argument("--no-lint", action="store_true", help="skip the geometry lint (slide_lint.py)")
     args = ap.parse_args(argv)
     rows, errors = check(args.deck, args.pattern)
     for ok, i, ref, msg in rows:
         print(f"{'OK ' if ok else 'BAD'} slide {i:>3}  {ref!r:<14} {msg}")
     print(f"{len(rows)} references, {errors} problem(s)")
+    if not args.no_lint:
+        errors += slide_lint.report(slide_lint.lint_file(args.deck))
     return 1 if errors else 0
 
 

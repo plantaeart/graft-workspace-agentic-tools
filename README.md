@@ -17,7 +17,7 @@ Agent skills and tooling to read, edit, create and visually check office documen
 | `python-pptx` · `python-docx` · `openpyxl` · `xlsxwriter` | The libraries: object model, preserving formatting, limits and raw-XML workarounds. `openpyxl` edits workbooks, `xlsxwriter` creates them from scratch (never both on one file) |
 | `afe-commit` · `afe-ci-check` | Ship a change (one-line message in the repo's style, then commit, branch or PR, one question per step) · what "green" means here: `just lint` and `just test`, plus the SKILL.md frontmatter contract |
 | `slide-design` · `document-design` · `spreadsheet-design` | What makes a good slide / document / workbook: structure, patterns, honest data, checklist |
-| `slide-visual-design` | Make slides graphical, new or existing, in the deck's own palette: diagnosis, metaphors, icons, recurring actors, contact-sheet review |
+| `slide-visual-design` | Make slides graphical, new or existing, in the deck's own palette: diagnosis, metaphors, icons, recurring actors, shared slide components (cards, flows, workflow lanes, layers, legends, KPI tiles...) for .pptx and .odp, geometry lint, contact-sheet review, and how to add a component |
 | `grilling` | [mattpocock/skills](https://github.com/mattpocock/skills) (MIT): interview to align on a plan before acting. Invoke `/skill:grilling` |
 
 ## Prerequisites
@@ -67,13 +67,14 @@ Recipes dispatch on the file extension. `[doc]` can be left out when the job has
 | `just decompile <job> [doc]` | Write `build_from_scratch.py` (+ `assets/`): a readable script that recreates the source document without editing it in place, to read, change and re-run. Lossy: it lists what it could not reproduce (`NOT REPRODUCED`). Never overwrites an existing script: it writes `build_from_scratch.new.py` instead |
 | `just build <job> [doc]` | `build.py` → `out/<doc>.<ext>` |
 | `just render <job> [doc]` · `just render-original <job> [doc]` | PNG per slide / page / sheet-page (`RENDERER=auto\|com\|libreoffice`) |
-| `just check <job> [doc]` | pptx/odp: page references and links · docx/odt: fields, references, leftovers · xlsx/ods: error cells, missing cached values |
+| `just check <job> [doc]` | pptx/odp: page references and links, then the geometry lint (split words, text overflow, title wraps, overlaps) · docx/odt: fields, references, leftovers · xlsx/ods: error cells, missing cached values |
 | `just loop <job> [doc]` | build → render → check |
 | `just sheet <job> [doc] [pages]` | Contact sheets of the render (4 pages per image) in `render/sheet-N.png` |
 | `just icons <job> <names...>` | Fetch Lucide SVG icons (pinned, ISC) into `work/<job>/assets/icons/` |
 | `just publish <job> [doc]` | Copy the result over the original; the first publish keeps `<file>_prev.<ext>`, later ones never overwrite it (asks confirmation) |
 | `just delete <job> [doc]` · `just delete-job <job>` · `just delete-all` | Remove one document / a job with all its documents / everything; originals untouched (asks confirmation) |
 | `just delete-preview [job]` | What `delete-job` (or `delete-all`, without job) would remove, with `build.py` marked EDITED or skeleton and generated scripts listed; deletes nothing |
+| `just gallery [pptx\|odp]` | Every slide component drawn on its own slide, rendered to contact sheets in `work/gallery-<fmt>/gallery/render/` |
 | `just demo` · `just demo-report` | Smoke tests: a deck from scratch; a workbook from scratch feeding a Word report (one job, two documents) |
 | `just demo-odp` · `just demo-odt` · `just demo-ods` | The same smoke tests for the OpenDocument formats (LibreOffice renders them) |
 | `just lint` · `just fmt` · `just test` | ruff, basedpyright and pytest on the scripts |
@@ -105,7 +106,8 @@ flake.nix flake.lock .envrc     dev environment
 justfile                        commands
 ruff.toml pytest.ini tests/     quality of the scripts
 skills-lock.json                pinned third-party skills
-.agents/shared/                 work.py (jobs/docs lifecycle), render.sh + render.d/<fmt>.sh (renderers)
+.agents/shared/                 work.py (jobs/docs lifecycle), render.sh + render.d/<fmt>.sh (renderers),
+                                slide_components/ (one file per component, pptx + odp), slide_lint.py
 .agents/skills/
   afe-get-context/   SKILL.md, scripts/context.sh
   pptx/ docx/ xlsx/ odp/ odt/ ods/       SKILL.md, scripts/<fmt>_{kit,inventory,theme,check,new}.py, templates/

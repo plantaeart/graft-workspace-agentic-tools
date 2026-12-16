@@ -14,8 +14,13 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, os.environ.get("ODP_KIT", str(HERE.parents[2] / ".agents/skills/odp/scripts")))
+sys.path.insert(0, str(HERE.parents[2] / ".agents/shared"))
 
+import odp_kit  # noqa: E402
 from odp_kit import *  # noqa: E402
+from slide_components import bind  # noqa: E402
+
+C = bind(odp_kit)  # graphical components: C.card, C.flow, C.lanes, C.legend ... (`just gallery odp`)
 
 prs = open_deck(HERE / "source.odp")
 if (HERE / "theme.json").exists():

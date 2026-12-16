@@ -79,3 +79,51 @@ Recurring pieces used below: **actor avatars** (`icon_circle`: "vous" = accent f
 
 - **What**: a pill at the top right of every content slide ("1 · Contexte" … "6 · Démarrer"), primary fill + accent text; the section about the human role in the accent fill.
 - **Traps**: it shares the top band with the title: shorten titles that reach it.
+
+## Layers analogy (front / back / data)
+
+- **Message**: a system explained through an architecture the audience already knows: what changes freely, what stays.
+- **Layout**: `C.layers` over the content width, 3 bands (front = accent, back = primary, data = secondary): name + one-word role in the label block, the parts as chips, a property as the tag ("interchangeable", "agnostique"); `links` say what flows between bands ("l'agent du front charge le back"). Facts about one front go in a column on the right: `C.card` per option with `C.status` rows (✗ today, ✓ target).
+- **Traps**: chips are names, not sentences; the same colour means the same layer on every slide of the deck.
+
+## Chain with external prerequisites (padlocks)
+
+- **Message**: the path works, but one step needs things someone else must provide.
+- **Layout**: `C.flow` across the top, every arrow labelled with the action ("lancer en local", "génère l'agent", "déposer l'artefact"); under it a dashed frame (`box(..., fill=None, dash=True)`) titled "N éléments obligatoires" holding one card per prerequisite with `C.padlock` at its left and one purpose line; one thick arrow from the frame up into the step that needs them, labelled with who provides them.
+- **Traps**: one arrow into one step (not one per prerequisite); the padlock disc in the warning colour, never red.
+
+## Value grid of mini-diagrams
+
+- **Message**: N benefits, each understood from a drawing rather than a sentence.
+- **Layout**: 4 + 3 `C.tile`s (two rows, the second row wider tiles), numbered, one colour per family of benefit (time = secondary, reliability = success, openness = warning); inside each tile a drawing of 3-6 elements: fan-out arrows (one interface → several tools), one input → N outputs with checks (batch), id → Gherkin → test (traceability), several dots → one box (single source), hub with projects around (agnostic), stacked bands → "prêt" (fast deployment), one box → dashed options (harness agnostic). One-line caption per tile.
+- **Traps**: a tile that needs a paragraph is a slide of its own; keep drawings at the same scale across tiles.
+
+## KPI definition cards with a drawn formula
+
+- **Message**: how a figure will be measured, precisely enough to be trusted.
+- **Layout**: two `C.card`s side by side (blue = time, green = quality) with a tag pill ("gain de temps", "qualité"); inside, rows "Ce qu'il mesure / Calcul / Résultat / Précisions" separated by thin rules, the calculation as `C.fraction` on a pale accent box, definitions that must not be confused (minor retouch vs rework) as two small coloured boxes. One context line above the cards (sample size, scope).
+- **Traps**: every word of the definition comes from the user; the formula uses the names defined in "Ce qu'il mesure".
+
+## Workflow lanes with in-card capabilities
+
+- **Message**: where, in the client's own workflows, the tool helps.
+- **Layout**: `C.lanes` with one row per workflow (2-3 rows), columns aligned across rows, steps where the tool acts as `"agent"` cards with the capability as an inner green band, later steps `"later"` (dashed); `C.legend` on one line under the rows drawing each code.
+- **Traps**: the workflows are the client's, step names unchanged; no second row of pills under the cards, no coloured word legend.
+
+## Screenshot with numbered callouts
+
+- **Message**: this is real, and here is what to look at in it.
+- **Layout**: the picture cropped to its useful part, `C.callouts` with fractional positions beside each point, the same numbers in a list on the right (circle + bold short title + one line). Two pictures (Jira, Confluence) side by side with numbers continuing from one to the other.
+- **Traps**: a marker never covers the text it points at; crop before placing markers, then place by fractions so a resize keeps them right.
+
+## Before / after code
+
+- **Message**: the same task, today and with the change, in the audience's own language.
+- **Layout**: two `C.code_block`s: "Aujourd'hui" light on the left, "Demain" dark on the right with the changed lines highlighted; an arrow between them; one sentence under each panel saying what changes. A third column can hold an error message the same way.
+- **Traps**: code identical on both sides except what changes; lines shorter than the panel.
+
+## Pyramid with side annotations
+
+- **Message**: levels that build on each other, each with its own purpose.
+- **Layout**: `C.pyramid` on the left half (foundation at the bottom, darkest), notes on the right aligned with each level (bold title in primary + one line), joined by thin leader lines; a small source caption at the bottom right.
+- **Traps**: 3-5 levels; labels inside levels short enough for the narrowest (top) level.

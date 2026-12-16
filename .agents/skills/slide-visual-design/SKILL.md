@@ -1,6 +1,6 @@
 ---
 name: slide-visual-design
-description: Turn text-heavy slides into graphical ones, or build new graphical slides, in the deck's own palette - diagnose, agree on metaphors with the user, set a visual grammar (icons, recurring actors, status colours, section badge), draw with native shapes and SVG icons, review with contact sheets. Use when asked to make slides "more visual", "more designed", "more graphical", "more engaging", in .pptx or .odp, or to create slides that must persuade, not just inform.
+description: Turn text-heavy slides into graphical ones, or build new graphical slides, in the deck's own palette - diagnose, agree on metaphors with the user, set a visual grammar (icons, recurring actors, status colours, section badge), draw with the shared slide components (cards, flows, workflow lanes, layers, legends, KPI tiles, pyramids...) and native shapes, check with the geometry lint and contact sheets, and add new components for the next deck. Use when asked to make slides "more visual", "more designed", "more graphical", "more engaging", in .pptx or .odp, to create slides that must persuade, not just inform, or to add or improve a slide component.
 ---
 
 # Graphical slides in the deck's own language
@@ -9,7 +9,7 @@ A graphical slide is one where the **shape carries the message**: an iceberg say
 - **slide-design**: one message per slide, title states the conclusion, pattern chosen from the message;
 - **pptx**: working folder, `build.py`, `just loop`, `pptx_kit.py` helpers.
 
-Read both first. Graphical patterns with layout recipes: [references/visual-patterns.md](references/visual-patterns.md).
+Read both first. Graphical patterns with layout recipes: [references/visual-patterns.md](references/visual-patterns.md). Ready-made components, the lint and how to add a component: [references/components.md](references/components.md).
 
 ## 1. Two entry points, one workflow
 
@@ -56,6 +56,8 @@ Never invent figures to make a slide visual: no numbers on illustrative shapes, 
 
 ## 5. Build: grammar first, then slides
 
+**Components first.** `C = bind(pptx_kit)` (or `odp_kit`; the build.py skeleton already does it) gives `C.card`, `C.tile`, `C.flow`, `C.lanes`, `C.layers`, `C.legend`, `C.status`, `C.padlock`, `C.kpi_tile`, `C.fraction`, `C.stacked_bar`, `C.pyramid`, `C.callouts`, `C.code_block`: the same calls on pptx and odp, with the layout traps already handled. Look at them drawn with `just gallery` (or `just gallery odp`). Draw by hand only what no component covers; when that drawing repeats, make it a component (§8).
+
 At the top of `build.py`, after `use_theme`:
 
 ```python
@@ -91,6 +93,8 @@ Helpers (`pptx_kit.py`, read the docstrings):
 
 | Need | Helper |
 |---|---|
+| Card, numbered tile, flow with action arrows, workflow lanes, layers, legend, status dot, padlock, KPI tile, formula, stacked bar, pyramid, screenshot markers, code panel | `C.<component>(...)`, see [references/components.md](references/components.md) |
+| A label that must fit a narrow shape | `C.k.fit(text, w, h, max_size)` (largest size without a split word), `C.k.width(text, size)` |
 | Icon, recoloured, native SVG | `icon(slide, svg, cx, cy, size, color)` |
 | Avatar / status dot / step marker | `icon_circle(slide, svg, cx, cy, d, fill, color)` |
 | Card with a leading icon | `chip(slide, x, y, w, h, svg, paras, ...)` |
@@ -112,7 +116,7 @@ Rules while drawing:
 
 ## 6. Review loop (required)
 
-`just loop`, then `just sheet`, then open every changed slide **at full size** (`render/out/slide-NN.png`) for the details. Fix and repeat until clean:
+`just loop` (its check runs the geometry lint: split words and overflow into other text fail it; title wraps, overlaps and off-slide shapes are warnings to read), then `just sheet`, then open every changed slide **at full size** (`render/out/slide-NN.png`) for the details. The lint does not see pictures, colours or meaning: the render review stays required. Fix and repeat until clean:
 - **Titles on one line**: a wrapped title covers the subtitle. Shorten the title (move nuance to the subtitle); a deck's caps title fits roughly 35-40 characters - measure on the render, not by count.
 - **Section badge** clear of the longest title.
 - **Icons inside text shapes** (chevrons, cards): give the text a left inset (`text_frame.margin_left`) so a centred label does not run over the icon.
@@ -125,3 +129,7 @@ Rules while drawing:
 ## 7. Hand-off
 
 Report: slides redesigned vs retouched, any decision that changed during the build (and why), new wording you wrote (e.g. "before" texts for a before/after) for the user to check, and the **icon limit**: the SVG has a transparent PNG fallback, so icons show in PowerPoint 2016+ only (not LibreOffice, Google Slides, old Office). If the deck must open elsewhere, say so before building: a real fallback needs an SVG rasteriser (e.g. librsvg) added to the Nix shell.
+
+## 8. Grow the component set
+
+When a deck needed a drawing that no component covers and it is likely to come back (a second deck, a second slide), or when a review found a trap a helper could prevent, add a component: one file `.agents/shared/slide_components/<name>.py` with the function and its example, a row in [references/components.md](references/components.md), then `just test`, `just gallery` and `just gallery odp`. The full procedure and the rules (shared primitives only, sizes through `k.fit`) are in "Adding a component" of that file. Improve an existing component the same way: change its file, keep its call signature compatible, re-run the tests and look at its gallery slide in both formats.
