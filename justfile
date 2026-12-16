@@ -120,6 +120,14 @@ demo:
     cp "{{justfile_directory()}}/.agents/skills/pptx/examples/demo_build.py" "{{work}}/demo/demo/build.py"
     just loop demo
 
+# Visual catalogue of the slide components (.agents/shared/slide_components), one slide each: fmt pptx|odp; contact sheets in work/gallery-<fmt>/gallery/render/
+gallery fmt="pptx":
+    rm -rf "{{work}}/gallery-{{fmt}}"
+    just blank gallery-{{fmt}} gallery.{{fmt}}
+    cp "{{justfile_directory()}}/.agents/shared/examples/gallery_build.py" "{{work}}/gallery-{{fmt}}/gallery/build.py"
+    just loop gallery-{{fmt}}
+    just sheet gallery-{{fmt}}
+
 # Smoke test: build and render the OpenDocument demo deck from scratch (work/demo-odp/demo)
 demo-odp:
     rm -rf "{{work}}/demo-odp"

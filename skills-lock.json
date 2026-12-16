@@ -19,6 +19,12 @@
       "skillPath": "skills/core/afe-get-context/SKILL.md",
       "computedHash": "0dc7ab569822cc54bfde74bb551bdd373a71f74ee1a87a00d88a8b725f5359c4"
     },
+    "afe-retro": {
+      "source": "plantaeart/afe-sanctuary-skills",
+      "sourceType": "github",
+      "skillPath": "skills/core/afe-retro/SKILL.md",
+      "computedHash": "941233a22c731c8bcc849ceb9bf05af68eeec19bc9aaa5897f82a9e065b49fcd"
+    },
     "afe-sanctuary-skill-maintain": {
       "source": "plantaeart/afe-sanctuary-skills",
       "sourceType": "github",

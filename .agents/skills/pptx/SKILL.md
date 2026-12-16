@@ -28,6 +28,7 @@ Drive everything through the justfile (run `just` to list recipes). `[doc]` can 
 | Edit loop | edit `work/<job>/<doc>/build.py`, then `just loop <job> [doc]` (build → render → check) |
 | Review the whole deck | `just sheet <job> [doc] [pages]` → `render/sheet-N.png`, 4 slides per image (`pages` like `3-6,9`) |
 | Icons | `just icons <job> <names...>` → `work/<job>/assets/icons/*.svg` (Lucide, pinned), drawn with `icon()` |
+| Graphical components | `C = bind(pptx_kit)` then `C.card`, `C.flow`, `C.lanes`, `C.legend`… (shared with odp); catalogue: `just gallery`, see **slide-visual-design** `references/components.md` |
 | Re-read structure | `just inventory <job> [doc]` (`inventory-out` for the built file), `just theme <job> [doc]` |
 | Recreate from an existing deck | `just decompile <job> [doc]` → `build_from_scratch.py` (see *Reverse*) |
 | Deliver | `just --yes publish <job> [doc]` (original saved as `<file>_prev.pptx`) |
@@ -63,7 +64,7 @@ Rules:
 
 ## 3. QA loop (required)
 
-`just loop <job> [doc]` builds, renders to `render/out/`, then runs `pptx_check` (exit 1 on any wrong page reference or link). Review the whole deck with `just sheet <job> [doc]`, then **look at every changed or new slide PNG** at full size:
+`just loop <job> [doc]` builds, renders to `render/out/`, then runs `pptx_check`: page references and links, then the geometry lint (split words, overflow into other text: errors; title wraps, overlaps, off-slide: warnings). Exit 1 on any error. Review the whole deck with `just sheet <job> [doc]`, then **look at every changed or new slide PNG** at full size:
 - text overflowing or touching its box, words split across lines in narrow shapes (chevrons, pills)
 - overlaps, uneven gaps, elements off the content bounds of the deck
 - low contrast (light text on light fill), inconsistent sizes with neighbouring slides
@@ -100,7 +101,7 @@ All run in the repo's Nix shell (`python3` with python-pptx, lxml, pillow). Rend
 | `scripts/pptx_theme.py deck.pptx [-o json]` | Style tokens + suggested palette |
 | `scripts/pptx_kit.py` | Import in build.py: text edits, shapes, steps, arrows, curves, icons (SVG), bubbles, freeforms, charts, tables, slides, links |
 | `scripts/pptx_icons.py --dir DIR name...` | Fetch Lucide SVG icons, pinned version (`just icons`) |
-| `scripts/pptx_check.py deck.pptx` | Page references vs slides and link targets |
+| `scripts/pptx_check.py deck.pptx [--no-lint]` | Page references vs slides and link targets, then `.agents/shared/slide_lint.py` |
 | `scripts/pptx_new.py out.pptx [--template t.potx]` | Empty deck: 16:9 blank or template without its slides |
 | `scripts/pptx_decompile.py deck.pptx -o script.py` | Script that recreates the deck (`just decompile`), see *Reverse*; runtime helpers in `pptx_rebuild.py` |
 | `templates/build.py` | Skeleton copied into each deck folder |

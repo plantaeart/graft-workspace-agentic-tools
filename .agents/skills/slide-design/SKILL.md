@@ -36,7 +36,7 @@ Pick the pattern from the **shape of the message**. Details and layouts: [refere
 
 If none fits, a short list is acceptable, but cap it: **at most 5 bullets, one line each**, and still give the slide one visual anchor (icon, number, highlighted item).
 
-To make slides graphical rather than boxed text (metaphors such as an iceberg or a hub, icons, recurring actors, speech bubbles, human-gate processes), new or existing, use the **slide-visual-design** skill.
+To make slides graphical rather than boxed text (metaphors such as an iceberg or a hub, icons, recurring actors, speech bubbles, human-gate processes), new or existing, use the **slide-visual-design** skill. Its slide components (cards, flows, workflow lanes, layers, legends, KPI tiles, pyramids…) draw most of the patterns above on .pptx and .odp alike: see them with `just gallery`.
 
 ## 3. Respect the template
 

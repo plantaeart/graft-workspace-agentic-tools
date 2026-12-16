@@ -11,10 +11,12 @@ Import from a deck build script:
     ...
     prs.save("out/deck.odp")
 
-Units: positions and sizes are floats in cm (cm(1.2) is just 1.2, inch(1) is 2.54), line widths and font sizes in pt.
+Units: positions and sizes are floats in cm (cm(1.2) is just 1.2, inch(1) is 2.54), line widths (pt()) and font
+sizes in pt.
 Colours are 6-hex strings without '#' or palette keys ('primary'). Paragraph specs passed to box()/text():
-    paras = [[(text, size_pt, bold, color_or_None[, align "l"|"c"|"r"]), ...run...], ...paragraph...]
-A None colour picks a readable ink for the fill (ink()).
+    paras = [[(text, size_pt, bold, color_or_None[, align "l"|"c"|"r"[, font]]), ...run...], ...paragraph...]
+A None colour picks a readable ink for the fill (ink()); font is a family name (e.g. "Consolas"), None = theme font.
+Graphical components (cards, flows, lanes, legends ...) working on both pptx and odp: .agents/shared/slide_components.
 Shapes are lxml elements of the slide (draw:custom-shape, draw:frame ...); a table is its table:table element,
 reached cell by cell with cell(tbl, row, col).
 """
@@ -67,6 +69,11 @@ def cm(v):
 
 def inch(v):
     return float(v) * 2.54
+
+
+def pt(v):
+    """Line width in points (box line_w, arrow w): already the unit, kept for parity with pptx_kit."""
+    return float(v)
 
 
 def cols(n, x0, width, gap):
@@ -391,16 +398,14 @@ def fill_paras(parent, paras, fill_ink=None, space_after=2):
             t, rsize, bold, color = run[:4]
             if t == "":
                 continue
-            tstyle = pkg.auto_style(
-                "text",
-                {
-                    "text": {
-                        "fo:font-size": f"{rsize}pt",
-                        "fo:font-weight": "bold" if bold else "normal",
-                        "fo:color": _hex(color or fill_ink or T["text"]),
-                    }
-                },
-            )
+            props = {
+                "fo:font-size": f"{rsize}pt",
+                "fo:font-weight": "bold" if bold else "normal",
+                "fo:color": _hex(color or fill_ink or T["text"]),
+            }
+            if len(run) > 5 and run[5]:
+                props["fo:font-family"] = run[5]
+            tstyle = pkg.auto_style("text", {"text": props})
             span = sub(p, "text:span", {"text:style-name": tstyle})
             _fill_text(span, t)
 
