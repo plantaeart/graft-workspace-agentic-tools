@@ -1,0 +1,98 @@
+# The rules every spec in specs/ follows. `spec.ts check` validates the specs against this file. Change it here, never in
+# the tool: types, statuses, sections, test kinds and how tests are selected are data. Method: the afe-spec skill.
+
+# S-<TYPE>-NNN: NNN has at least `minDigits` digits, is unique per type, and a code is never reused (removed specs stay).
+specCode:
+  prefix: S
+  minDigits: 3
+
+# Closed set of spec types. `dir` is the folder under specs/.
+types:
+  CORE:
+    dir: core
+    description: The product's own behavior - domain rules, workflows, calculations.
+  API:
+    dir: api
+    description: Interfaces other programs call - endpoints, commands, events, their shapes and status codes.
+  UI:
+    dir: ui
+    description: What a user sees and does - screens, forms, messages, accessibility.
+  DATA:
+    dir: data
+    description: Storage and formats - schemas, migrations, files, settings.
+  OPS:
+    dir: ops
+    description: Build, deploy, configuration, release, observability.
+
+# Lifecycle. `next` = allowed transitions. coverage: every rule and invariant is covered by an acceptance item and every
+# acceptance item names a test. testsExist: every named test code exists as a test in a file of its kind.
+# tombstone: only the frontmatter is kept (reason, replaced_by); no tests, refs or related.
+statuses:
+  draft: { next: [approved, removed] }
+  approved: { next: [draft, implemented, removed], coverage: true }
+  implemented: { next: [approved, deprecated, removed], coverage: true, testsExist: true }
+  deprecated: { next: [implemented, removed], coverage: true, testsExist: true }
+  removed: { next: [], tombstone: true }
+
+# T-<KIND>-NNN: the code starts a test's title or its function name. A code is defined once, in a file under one of
+# `roots` whose name ends with `suffix` (and not with `excludeSuffix`).
+#   style  title = the code opens a quoted title, it('T-UNIT-014 ...'); name = it is in a function name, def test_t_unit_014_...
+#   runner the key of the `runners` block (below) that runs this kind's files; optional
+testCode:
+  prefix: T
+  minDigits: 3
+  kinds:
+    UNIT:
+      description: one function or module alone, no network, no host
+      roots: [src, test, tests]
+      suffix: .test.ts
+      style: title
+    E2E:
+      description: the built app as a user drives it
+      roots: [tests/e2e, e2e]
+      suffix: .e2e.ts
+      style: title
+
+# How `spec.ts tests` runs what it selects (optional). A kind names its runner with `runner: unit`. Every key is described in
+# references/template.md of the afe-spec skill.
+#
+# runners:
+#   unit:
+#     command: [npx, vitest, run]
+#     byCode: [-t, "{pattern}"]
+#   e2e:
+#     command: [npx, playwright, test]
+#     byCode: [-g, "{pattern}"]
+#     prepare: { command: [npm, run, build], skipIfEnv: SKIP_BUILD, setEnv: { SKIP_BUILD: "1" } }
+#     groups:
+#       main: { files: [e2e/main.e2e.ts], env: { E2E_PROJECT: main } }
+#       rest: { rest: true, env: { E2E_PROJECT: rest } }
+
+# Which tests `spec.ts tests` picks for a change (optional): the import graph and the specs' `refs`, then these rules.
+# select:
+#   hub: 0.25                      # a file reached by more than this share of the test files is a hub
+#   full: [package.json]           # a change here selects every test
+#   harness: { E2E: [e2e/fixtures/] }
+#   shell: { paths: [src/main.ts], tier: high, kinds: [E2E] }
+
+# `risk` (optional key of a spec's frontmatter): how much it matters when one of its tests fails. First = most severe;
+# a spec without `risk` has the last level. A test takes the most severe risk of the specs that name it.
+risk:
+  levels: [critical, high, normal]
+
+# Fixed order of the `##` sections. `prefix` = item ids (`- R1 ...`); `kind` says how the body is read:
+#   text   at least one non-empty line
+#   items  list items `- <prefix><n> ...`, ids unique
+#   list   free bullets or text
+#   keys   list items starting with a key that `source` (a command printing one valid key per line) lists
+sections:
+  - { id: intent, heading: Intent, required: true, kind: text }
+  - { id: rules, heading: Rules, required: true, kind: items, prefix: R }
+  - { id: invariants, heading: Invariants, required: false, kind: items, prefix: I }
+  - { id: acceptance, heading: Acceptance, required: true, kind: items, prefix: A }
+  - { id: decisions, heading: Decisions, required: false, kind: items, prefix: D }
+  - { id: outOfScope, heading: Out of scope, required: false, kind: list }
+
+frontmatter:
+  titleMax: 80
+  summaryMax: 140

@@ -12,7 +12,7 @@ license: MIT
 2. **Red.** Write one failing test. Run it and see it fail *for the reason you expect*, not a syntax or import error.
 3. **Green.** Write the minimum code that passes. No speculative features.
 4. **Repeat** one slice at a time (one seam, one test, one implementation per cycle). Do not write all tests first, then all code: bulk tests check the *imagined* shape of things.
-5. Run the wider suite, then the verify gate (`afe-verify`). Refactor afterwards, not inside the loop.
+5. Run the wider suite, then the verify gate (`afe-verify`). Refactor afterwards, not inside the loop. With spec test codes, `afe-test-ledger` says which tests still need a run.
 
 A bug fix starts with a test that reproduces it, **and you confirm it goes red without the fix** (revert the source change, watch it fail, restore). A test that never went red proves nothing.
 

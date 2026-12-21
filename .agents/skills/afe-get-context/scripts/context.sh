@@ -39,6 +39,12 @@ for f in AGENTS.md CLAUDE.md CONTRIBUTING.md CONTEXT.md ARCHITECTURE.md CHANGELO
   [ -e "$f" ] && echo "- $f"
 done
 
+if [ -f specs/INDEX.md ]; then
+  hdr "Specs"
+  echo "- map: specs/INDEX.md (one row per spec: read it first, then the specs your change touches)"
+  awk '/^## Summary/ { on = 1; next } on && /^## / { exit } on' specs/INDEX.md | sed '/./,$!d' || true
+fi
+
 hdr "Commands the project declares"
 if [ -f package.json ]; then
   echo "package.json scripts:"
@@ -106,4 +112,10 @@ for d in .agents/skills .claude/skills .omp/skills .pi/skills skills; do
   done < <(find "$d" -name SKILL.md 2>/dev/null | sort)
 done
 [ "$found" -eq 1 ] || echo "- none found"
+
+# What this project wants every session to read last (its workflow gates, its hand-over rules): printed as it is.
+if [ -f .agents/context-footer.md ]; then
+  echo
+  cat .agents/context-footer.md
+fi
 exit 0
