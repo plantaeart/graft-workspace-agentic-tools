@@ -25,7 +25,7 @@ node scripts/subst.ts [--dry] plan.json     # guarded multi-file substitution: w
 
 1. **Check last time first.** `verify` prints, for each applied action, whether its metric moved over the sessions since. Say it in one line each; a fix that did not move its metric is reopened (`act set A-NNN proposed`) or dropped with a reason. `actions` lists what is still open.
 2. **Measure this session.** Get the report and the ledger row (`rework` = how many times you redid a design or decision, your own judgment, the one number a script cannot see).
-3. **Zoom where the numbers point.** A gate run far longer than usual is usually a retry-timeout loop: check `env | grep ^CI=` and the runner config's retries before blaming the tests. An action that did not move its metric in two retros is not asked for a third time as prose: rebuild it as a script or check, or reject it with the reason. Read the transcript around the longest gaps and the biggest outputs. Do not guess: every finding names its evidence (a number or a call).
+3. **Zoom where the numbers point.** Read the transcript around the longest gaps and the biggest outputs. Do not guess: every finding names its evidence (a number or a call).
 4. **Classify each finding**, because the fix differs:
    - **Guidance not followed**: a skill or the rules file already says it. Prose will not fix it: make it executable (a script, a check, a recipe) or move the rule to where it is read at the moment of the mistake.
    - **Gap**: nothing says it. Add one line to the skill read at that moment, not a new document.
