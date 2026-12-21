@@ -2,6 +2,7 @@
 name: afe-spec
 description: Spec-first development method. Write or update the spec, get the user to validate it, then write tests carrying the spec codes, then the code; the spec changes in the same change as the behavior. Use when adding a feature, refactoring or fixing a bug, and whenever a spec, spec code, test code or specs folder is involved.
 license: MIT
+compatibility: The optional tool (scripts/spec.ts) runs on node 22.18+ (type stripping), no dependency; `impact` needs git.
 ---
 
 # Spec-first development
@@ -13,6 +14,31 @@ The spec is the source of truth for what the software does; tests and code follo
 Before writing anything, look for how this project already specifies behavior: a `specs/`, `docs/specs/`, `rfcs/` or `requirements/` folder, an index file, a template, a checker command, a numbering scheme, rules in AGENTS.md / README / CONTRIBUTING. Use them (template, code format, folder, validator). Only when nothing exists, use `references/spec-template.md` and ask the user where specs should live.
 
 Read the index (or search for the nouns of the change) and the specs the change touches **before** analysis: it replaces re-reading code to learn what exists.
+
+## The tool
+
+`scripts/spec.ts` checks and maintains the specs from the project's own rules file, `specs/spec-template.yaml` (types, statuses, sections, test kinds: data, never edited in the tool). Use the project's wrapper command if it has one; if not, and the user agrees, add a recipe to its `justfile` (or script) that runs `node <skills folder>/afe-spec/scripts/spec.ts "$@"` (add `--disable-warning=MODULE_TYPELESS_PACKAGE_JSON` after `node` when the project's `package.json` has no `"type"`: node prints that warning on every run otherwise). Nothing is installed.
+
+First use: create `specs/`, copy `templates/spec-template.yaml` to `specs/spec-template.yaml` (`.json` is read too), adapt the types and the test kinds, run `index`. Every key of the file, including how `tests` selects and runs (`select`, `runners`, `groups`) and closed lists a spec section must use (`kind: keys`), is in `references/template.md`; an unknown key is refused. A test kind says where tests live (`roots`, `suffix`, and `excludeSuffix` when a narrower kind's files end the same way, e.g. `.spec.ts` minus `.cmp.spec.ts`) and how a code names a test (`style`): `title` = the code opens a quoted title (`it('T-UNIT-014 ...')`), `name` = the code is in a function name (`def test_t_unit_014_...`, `func test_...`, any case). A skipped test (`it.skip`, `pending(`, `pytest.skip(`) proves nothing.
+
+| `spec.ts [--root <dir>] ...` | Does |
+| --- | --- |
+| `check` | validates specs, test codes and the generated files: `file:line rule message`, exit 1 on a problem (the gate) |
+| `index [--check]` | regenerates `specs/INDEX.md` (one row per spec: read it first) and `specs/TESTS.md` (every test code); `--check` exits 1 unless current |
+| `new <TYPE> "<title>"` | the next spec of a type, as a draft |
+| `next-test <KIND>` | the next free test code of a kind |
+| `show <code>` | a spec in full, plus a line per related spec |
+| `impact [path...] [--base <ref>]` | specs whose `refs` cover the paths (default: files changed in git since `--base`, default `HEAD`) |
+| `tests [path...] [--all] [--tier <risk>] [--kind <K,K>] [--transitive] [--whole] [--base <ref>] [--json] [--run [--dry-run]]` | the tests a change needs, chosen by the project's own import graph and spec `refs` (default paths: files changed in git since `--base`, default `HEAD`). A file reached by most test files is a hub: only the files naming it run, plus high-risk tests (`--transitive` lifts that). With `runners` in the template it prints the runner commands under the plan, and `--run` runs them |
+| `units [--codes <T-code,...>] [--files]` | JSON: for each test, the units it depends on, each with an `own` and a `closure` fingerprint and a role (`own` its file and spec, `use` what it uses, `ref` the spec refs, `related` the related specs' files and refs). A unit is an exported symbol (`src/a.ts#foo`) or a whole file. A change to `foo` changes the closure of what uses `foo`, and nothing else. The `afe-test-ledger` skill reads it to know which passed tests are stale |
+| `audit [--all] [--drift] [--strict]` | coverage and drift, never a gate unless `--strict`: code and docs no spec lists in `refs`, specs with too many rules, a ref that changed after its spec (needs git), test files with no code, near-duplicate test titles. Optional `audit` block of the template: `maxRules`, `sharedRefs`, `similarTitle`, `sourceRoots`, `sourceExts`, `ignoreSuffixes`, `docsDir` |
+| `context <spec\|test\|path>` | one page: the rules, where each is proved (`file:lines`, so a test is read alone), refs, related specs |
+| `status <code> <status>` | moves a spec along the lifecycle; refused when not allowed or incomplete |
+| `remove <code> --reason "..." [--replaced-by <code>]` | tombstone; prints the tests no other spec names |
+
+Symbols (`units`) use the project's own TypeScript compiler API (its `node_modules`, or the folder in `SPEC_TYPESCRIPT`; nothing is installed); without it, or with `--files`, every unit is a whole file. Limits: no scope analysis (a shadowed name counts as a use: more tests rerun, never fewer), a class is one unit, dynamic imports and lookups by string are not seen, packages are not versioned, svelte, vue and json files are whole-file units.
+
+Run `check` after each spec edit and `index` after each change. `tests` reads quoted import paths from `.ts .js .svelte .vue` files (set `select.extensions` for others); it sees no dynamic imports, so a file nothing reaches is reported as covered by typecheck and lint only.
 
 ## What a spec is
 
