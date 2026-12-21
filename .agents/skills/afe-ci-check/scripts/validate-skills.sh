@@ -6,7 +6,6 @@
 #   3. every file in a skill's scripts/ has a shebang and the executable bit
 # Strict when CI is set (CI systems export it): a missing validator is a hard failure there, so CI
 # can never pass on a validator that never ran. Locally a missing tool is reported and skipped.
-# The security scan is off: it needs a Snyk token.
 # Needs the network only for npx to fetch skill-check on first use.
 set -euo pipefail
 
@@ -38,6 +37,7 @@ fi
 echo
 echo "--- skill-check $check_version ---"
 if command -v npx >/dev/null 2>&1; then
+  # The vendor security scan needs an outside service and fails a CI job that has none ("security FAIL" with no findings): this check is the format one.
   npx --yes "skill-check@$check_version" check --no-security-scan "$root" || status=1
 else
   missing npx "install Node.js"

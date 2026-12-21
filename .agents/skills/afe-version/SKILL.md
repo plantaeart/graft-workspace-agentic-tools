@@ -8,7 +8,19 @@ license: MIT
 
 Follow [semver](https://semver.org): `MAJOR.MINOR.PATCH`. The version lives in **one file** (the manifest: `package.json`, `Cargo.toml`, `pyproject.toml`, `project.godot`, a `VERSION` file…). Everything else reads it from there: the about screen, client info, artifact names, the tag. Find where this project keeps it (README, AGENTS.md, the existing bump script or recipe) and never copy it into a second place by hand.
 
-Bump through the project's own tool (`npm version … --no-git-tag-version`, `cargo set-version`, a `just version` recipe, a script) rather than hand-editing, so lockfiles and derived files stay in step. Hand-edit only when no tool exists.
+Bump through the project's own tool (`npm version … --no-git-tag-version`, `cargo set-version`, a `just version` recipe, a script) rather than hand-editing, so lockfiles and derived files stay in step. `bash scripts/bump.sh <major|minor|patch|fix> [--file <manifest>]` (this skill) does the rest of the bump the same way every time: it works out the new version, releases the changelog and either calls the project's tool or, when there is none, edits the version line of `package.json`, `Cargo.toml`, `pyproject.toml`, `VERSION` or `project.godot` itself. It refuses a pre-release version, an empty Unreleased or a used version before touching anything, and names a lockfile that may need a refresh.
+
+The project says which tool to call in the `version:` section of `.agents/skills.config.yaml` (the manifest and the changelog path can be set too; an unknown key is refused):
+
+```yaml
+project:
+  versionFile: package.json                              # default: the first manifest found
+version:
+  changelog: CHANGELOG.md                                # default CHANGELOG.md
+  tool: [bun, pm, version, "{level}", --no-git-tag-version]   # {level} and {version} are replaced
+```
+
+The changelog is checked before the tool runs, the tool must not commit or tag, and the manifest must hold the expected version afterwards or the bump fails.
 
 ## While working
 

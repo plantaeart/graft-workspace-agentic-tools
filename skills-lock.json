@@ -1,71 +1,85 @@
 {
-  "version": 1,
   "skills": {
     "afe-ci-check": {
-      "source": "plantaeart/afe-sanctuary-skills",
-      "sourceType": "github",
+      "commit": "49e438b11a5026a2e631a88a3c806d967a8a111e",
+      "computedHash": "3adc9a1f9167b5a214b131dadcea9441f1df7158b3eda20f819bbb9b30f25db2",
+      "installMode": "copy",
       "skillPath": "skills/core/afe-ci-check/SKILL.md",
-      "computedHash": "265ea16acc8cbfaf042206f070df4c4cc46a51635ae6bc5fcbfb8929e4434a25"
+      "source": "plantaeart/afe-sanctuary-skills",
+      "sourceType": "github"
     },
     "afe-commit": {
-      "source": "plantaeart/afe-sanctuary-skills",
-      "sourceType": "github",
+      "commit": "49e438b11a5026a2e631a88a3c806d967a8a111e",
+      "computedHash": "d248633ffbe3c95d70fb0bae0a260ee1f0fcb649e0f1c26945743b1d48f7c669",
+      "installMode": "copy",
       "skillPath": "skills/core/afe-commit/SKILL.md",
-      "computedHash": "45ee9f1aaed03d60d027f79a81bd52b48b101e398746e8e43fa6c4272af067fb"
+      "source": "plantaeart/afe-sanctuary-skills",
+      "sourceType": "github"
     },
     "afe-get-context": {
-      "source": "plantaeart/afe-sanctuary-skills",
-      "sourceType": "github",
+      "computedHash": "5a8d4653de485a787ad0df35adc4838c31085a9e17cdf1c7c3ad7c430ea2c3d8",
       "skillPath": "skills/core/afe-get-context/SKILL.md",
-      "computedHash": "0dc7ab569822cc54bfde74bb551bdd373a71f74ee1a87a00d88a8b725f5359c4"
+      "source": "plantaeart/afe-sanctuary-skills",
+      "sourceType": "github"
     },
     "afe-retro": {
-      "source": "plantaeart/afe-sanctuary-skills",
-      "sourceType": "github",
+      "commit": "49e438b11a5026a2e631a88a3c806d967a8a111e",
+      "computedHash": "0511f7724a21979cdd9ab9b09159f1fa1bf816dc78f75e160be084fff429d986",
+      "installMode": "copy",
       "skillPath": "skills/core/afe-retro/SKILL.md",
-      "computedHash": "941233a22c731c8bcc849ceb9bf05af68eeec19bc9aaa5897f82a9e065b49fcd"
+      "source": "plantaeart/afe-sanctuary-skills",
+      "sourceType": "github"
     },
     "afe-sanctuary-skill-maintain": {
-      "source": "plantaeart/afe-sanctuary-skills",
-      "sourceType": "github",
+      "computedHash": "ff79d36c227872f2b55daa8395f2c9fc1fde9a58a3a0c436939c321d56fdebe9",
       "skillPath": "skills/core/afe-sanctuary-skill-maintain/SKILL.md",
-      "computedHash": "d895a4c1e8dc08debd3a33699609c7838909857182ea41c0ee15c368cb6ceef0"
+      "source": "plantaeart/afe-sanctuary-skills",
+      "sourceType": "github"
     },
     "afe-sanctuary-skill-update": {
-      "source": "plantaeart/afe-sanctuary-skills",
-      "sourceType": "github",
+      "computedHash": "074ed806e12d9e2bb8aed8fdbc664de51b3ad1dbad85b65edb5ffd2ac2cb2544",
       "skillPath": "skills/core/afe-sanctuary-skill-update/SKILL.md",
-      "computedHash": "4d959446513606dd50b97d3d6da8b2a1e67ac09bfddd26a2156609a38b9e0311"
+      "source": "plantaeart/afe-sanctuary-skills",
+      "sourceType": "github"
     },
     "afe-spec": {
-      "source": "plantaeart/afe-sanctuary-skills",
-      "sourceType": "github",
+      "commit": "49e438b11a5026a2e631a88a3c806d967a8a111e",
+      "computedHash": "c23c6204f4a6d14571355858981be6d24ec0b8ad7679b587d0328c1dfc9c9a40",
+      "installMode": "copy",
       "skillPath": "skills/core/afe-spec/SKILL.md",
-      "computedHash": "9f50efe51343fd8a289716296fbcd173aa70bb857cfb76c3818b6c2b93fb4cd4"
+      "source": "plantaeart/afe-sanctuary-skills",
+      "sourceType": "github"
     },
     "afe-testing": {
-      "source": "plantaeart/afe-sanctuary-skills",
-      "sourceType": "github",
+      "commit": "49e438b11a5026a2e631a88a3c806d967a8a111e",
+      "computedHash": "70f3755a14ae67aa5c184047e8096934ac6c62d3e35b4ff322a8a83aee93179d",
+      "installMode": "copy",
       "skillPath": "skills/core/afe-testing/SKILL.md",
-      "computedHash": "fe8e821646ae48a3acd8ac7949cb89c19c253c71329a554bad0674bb96c5b8af"
+      "source": "plantaeart/afe-sanctuary-skills",
+      "sourceType": "github"
     },
     "afe-verify": {
-      "source": "plantaeart/afe-sanctuary-skills",
-      "sourceType": "github",
+      "commit": "49e438b11a5026a2e631a88a3c806d967a8a111e",
+      "computedHash": "f5b6fd73e9b11592c721c4a2ec8d16e45d1e4d934ecec380ceb5eb741f716801",
+      "installMode": "copy",
       "skillPath": "skills/core/afe-verify/SKILL.md",
-      "computedHash": "f1faa852085ea48dc0cda2b0a5263e6b463a370094746c7a7551f0e751034cad"
+      "source": "plantaeart/afe-sanctuary-skills",
+      "sourceType": "github"
     },
     "afe-version": {
-      "source": "plantaeart/afe-sanctuary-skills",
-      "sourceType": "github",
+      "commit": "49e438b11a5026a2e631a88a3c806d967a8a111e",
+      "computedHash": "d25a02fbae62b8678ada45fafc86b6ada5d8bf3e447af6fde0f88c6d5f7b6b82",
+      "installMode": "copy",
       "skillPath": "skills/core/afe-version/SKILL.md",
-      "computedHash": "34f0ce3a839caa56ca6dd559d2fb221099d68337ab9c1d3b0cf2aba23846c3e5"
+      "source": "plantaeart/afe-sanctuary-skills",
+      "sourceType": "github"
     },
     "grilling": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
+      "computedHash": "74de5501c2b0cec8410bf4ebc9eaddc84f6f7706e04d2c70a814872b1c44e410",
       "skillPath": "skills/productivity/grilling/SKILL.md",
-      "computedHash": "ef1641a2047b71b60f1942cd35efb47d3afc9d584dff5a0b01f8c7db923aaa08"
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }

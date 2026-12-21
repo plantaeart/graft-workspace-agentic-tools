@@ -53,7 +53,7 @@ Also check what CI does not cover and say so (package contents before a publish,
 
 ## 5. Validating skills
 
-`scripts/validate-skills.sh [dir]` is a ready-made CI/local check for agent skills: `skills-ref validate` on each skill folder, `skill-check` pinned through `npx` (override with `SKILL_CHECK_VERSION`), and every script in a skill's `scripts/` must have a shebang and be executable. Strict when `CI` is set. Default directory: `.agents/skills`, else `skills`.
+`scripts/validate-skills.sh [dir]` is a ready-made CI/local check for agent skills: `skills-ref validate` on each skill folder, `skill-check` pinned through `npx` (override with `SKILL_CHECK_VERSION`; without its vendor security scan, which needs an outside service), and every script in a skill's `scripts/` must have a shebang and be executable. Strict when `CI` is set. Default directory: `.agents/skills`, else `skills`.
 
 The frontmatter contract those validators enforce, and the failure CI hits most often:
 
