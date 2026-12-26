@@ -628,9 +628,8 @@ def decompile(path, out):
     for el in xp(doc.element, "./w:body")[0]:
         gen.block(el, "doc", 0)
     lost = "\n".join(f"  - {x}" for x in gen.lost).replace('"""', "'''")
-    header = HEADER.format(
-        name=Path(path).name, source=Path(path).name, lost=lost or "  nothing: every element below was re-created"
-    )
+    name = Path(path).name.replace('"""', "'''")  # like the lost list: it must not close the docstring
+    header = HEADER.format(name=name, source=name, lost=lost or "  nothing: every element below was re-created")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(gen.finish(header))
     return gen.lost

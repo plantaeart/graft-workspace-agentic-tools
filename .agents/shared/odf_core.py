@@ -73,6 +73,11 @@ def sub(parent, name, attrs=None, text=None):
     return node
 
 
+def docstring_text(text):
+    """text escaped for a generated \"\"\"docstring\"\"\": file names and document text must not close it."""
+    return text.replace("\\", "\\\\").replace('"', '\\"')
+
+
 def get(node, name, default=None) -> Any:
     return node.get(q(name), default)
 
