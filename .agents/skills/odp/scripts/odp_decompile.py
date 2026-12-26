@@ -13,7 +13,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "shared"))
 import odp_kit as kit  # noqa: E402
 from odf_chart import read_chart  # noqa: E402
-from odf_core import get, q, style_props, to_cm, xp  # noqa: E402
+from odf_core import docstring_text, get, q, style_props, to_cm, xp  # noqa: E402
 
 GEOMETRY = {v: k for k, v in kit._GEOMETRY.items()}
 ALIGN = {"start": "l", "left": "l", "center": "c", "end": "r", "right": "r"}
@@ -233,10 +233,9 @@ class Writer:
         for i, slide in enumerate(self.prs.slides, 1):
             self.slide(i, slide)
         head = [
-            f'"""Recreates {source.name} from nothing but odp_kit calls (written by odp_decompile.py): edit freely.',
+            f'"""Recreates {docstring_text(source.name)} from nothing but odp_kit calls (written by odp_decompile.py): edit freely.',
             "",
-            # document text (geometry names) must not close the docstring
-            "Not reproduced: " + ("; ".join(sorted(self.lost)).replace('"""', "'''") if self.lost else "nothing known"),
+            "Not reproduced: " + (docstring_text("; ".join(sorted(self.lost))) if self.lost else "nothing known"),
             '"""',
             "",
             "import os",
@@ -248,7 +247,7 @@ class Writer:
             "",
             "from odp_kit import *  # noqa: E402",
             "",
-            f'prs = template(HERE / "{source.name}")  # masters, styles and size of the source, no slides',
+            f"prs = template(HERE / {source.name!r})  # masters, styles and size of the source, no slides",
             "S, links = [], []",
         ]
         tail = [

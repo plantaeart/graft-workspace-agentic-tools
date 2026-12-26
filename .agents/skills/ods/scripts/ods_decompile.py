@@ -14,7 +14,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "shared"))
 import ods_kit as kit  # noqa: E402
-from odf_core import col_letter, get, to_cm, xp  # noqa: E402
+from odf_core import col_letter, docstring_text, get, to_cm, xp  # noqa: E402
 
 
 def hexc(v):
@@ -171,9 +171,9 @@ class Writer:
                 f"add_excel_table(wb[{sheet.strip(chr(39))!r}], {rng.replace('.', '')!r}, {get(d, 'table:name')!r})"
             )
         head = [
-            f'"""Recreates {source.name} from nothing but ods_kit calls (written by ods_decompile.py): edit freely.',
+            f'"""Recreates {docstring_text(source.name)} from nothing but ods_kit calls (written by ods_decompile.py): edit freely.',
             "",
-            "Not reproduced: " + ("; ".join(sorted(self.lost)) if self.lost else "nothing known"),
+            "Not reproduced: " + (docstring_text("; ".join(sorted(self.lost))) if self.lost else "nothing known"),
             '"""',
             "",
             "import os",

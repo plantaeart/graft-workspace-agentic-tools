@@ -13,7 +13,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "shared"))
 import odt_kit as kit  # noqa: E402
-from odf_core import get, q, style_props, to_cm, xp  # noqa: E402
+from odf_core import docstring_text, get, q, style_props, to_cm, xp  # noqa: E402
 
 
 class Writer:
@@ -144,9 +144,9 @@ class Writer:
                 txt = "".join(self.footer_text(p) for p in xp(box, "text:p"))
                 self.emit(f"set_header_footer_text(doc, {txt!r}, {where!r})")
         head = [
-            f'"""Recreates {source.name} from nothing but odt_kit calls (written by odt_decompile.py): edit freely.',
+            f'"""Recreates {docstring_text(source.name)} from nothing but odt_kit calls (written by odt_decompile.py): edit freely.',
             "",
-            "Not reproduced: " + ("; ".join(sorted(self.lost)) if self.lost else "nothing known"),
+            "Not reproduced: " + (docstring_text("; ".join(sorted(self.lost))) if self.lost else "nothing known"),
             '"""',
             "",
             "import os",
@@ -158,7 +158,7 @@ class Writer:
             "",
             "from odt_kit import *  # noqa: E402",
             "",
-            f'doc = template(HERE / "{source.name}")  # styles and page layout of the source, empty body',
+            f"doc = template(HERE / {source.name!r})  # styles and page layout of the source, empty body",
         ]
         tail = [
             "",
