@@ -49,6 +49,16 @@ class Raw(str):
     """Python source emitted as is (a name, an expression, a comment line)."""
 
 
+def one_line(text):
+    """text collapsed to one line: a line break would turn the rest of a generated comment into live code."""
+    return " ".join(str(text).split())
+
+
+def comment(text):
+    """A comment line of the script; every comment carrying document text is built here."""
+    return Raw(f"# {one_line(text)}")
+
+
 def ordered(d, order):
     """The entries of d that are set, in the order of the space-separated names."""
     return {k: d[k] for k in order.split() if d.get(k) is not None}
@@ -263,11 +273,11 @@ class Ctx:
 
     def lost(self, what):
         """Record `what` as not reproduced (at the current slide); returns the comment line to put in the script."""
-        what = " ".join(str(what).split())  # one line: it ends up in comments
+        what = one_line(what)  # also listed in the docstring
         item = f"{self.where}: {what}" if self.where else what
         if item not in self.lost_items:
             self.lost_items.append(item)
-        return Raw(f"# NOT REPRODUCED: {what}")
+        return comment(f"NOT REPRODUCED: {what}")
 
     def note(self, what):
         """Like lost(), and the comment goes in front of the next call written."""
@@ -623,7 +633,7 @@ def pic_call(el, parent, ctx):
     crop = tuple(num((attr(sr, k, int) or 0) / 1000) for k in "ltrb") if sr is not None else None
     d["crop"] = crop if crop and any(crop) else None
     d["ph"] = ph_of(kid(nvpr, "ph")) if kid(nvpr, "ph") is not None else None
-    call = Call("picture", Raw(parent), Raw(f'ASSETS / "{fname}"'), at=d.get("at"), name=name)
+    call = Call("picture", Raw(parent), Raw(f"ASSETS / {qstr(fname)}"), at=d.get("at"), name=name)
     d = {k: ctx.pool.raw(k, v) for k, v in d.items()}
     call.put(d, "ph")
     call.add("geom", d["geom"]) if d["geom"] != "rect" else None
@@ -964,9 +974,9 @@ def frame_call(el, parent, ctx):
     d["ph"] = ph_of(kid(kid(nv, "nvPr"), "ph")) if kid(kid(nv, "nvPr"), "ph") is not None else None
     kind = gd.get("uri", "").rsplit("/", 1)[-1]
     if kind == "table":
-        return Raw(f'# table "{d["name"]}"'), tbl_call(el, parent, ctx, d, at)
+        return comment(f'table "{d["name"]}"'), tbl_call(el, parent, ctx, d, at)
     if kind == "chart":
-        return Raw(f'# chart "{d["name"]}"'), chart_call(parent, ctx, d, at, need(gd, "chart").get(qn("r:id")))
+        return comment(f'chart "{d["name"]}"'), chart_call(parent, ctx, d, at, need(gd, "chart").get(qn("r:id")))
     what = {"diagram": "SmartArt", "ole": "OLE / embedded object"}.get(kind, f"graphic frame ({gd.get('uri')})")
     return None, ctx.lost(f'{what} "{d["name"]}"')
 
@@ -996,10 +1006,10 @@ def tree(container, parent, ctx, depth, glue):
                 glue.append((sid, kid(cnv, "stCxn"), kid(cnv, "endCxn")))
                 var = f"cx{sid}"
         elif t == "pic":
-            call, head = pic_call(el, parent, ctx), Raw(f'# picture "{need(nv, "cNvPr").get("name")}"')
+            call, head = pic_call(el, parent, ctx), comment(f'picture "{need(nv, "cNvPr").get("name")}"')
         elif t == "grpSp":
             call = grp_call(el, parent, ctx)
-            var, head = f"g{depth + 1}", Raw(f'# group "{need(nv, "cNvPr").get("name")}"')
+            var, head = f"g{depth + 1}", comment(f'group "{need(nv, "cNvPr").get("name")}"')
         elif t == "graphicFrame":
             head, call = frame_call(el, parent, ctx)
         else:
@@ -1065,7 +1075,7 @@ def slide_lines(s, i, ctx):
     ctx.glued = {attr(e, "id") for e in s._element.iter(qn("a:stCxn"), qn("a:endCxn"))}
     call = slide_call(s, ctx)
     out = [
-        f"# --- slide {i}" + (f': "{title_of(s)}"' if title_of(s) else "") + " " + "-" * 20,
+        comment(f"--- slide {i}" + (f': "{title_of(s)}"' if title_of(s) else "") + " " + "-" * 20),
         *ctx.notes,
         f"s = {fmt(call, 0, 4)}",
     ]
@@ -1073,7 +1083,7 @@ def slide_lines(s, i, ctx):
     out += tree(s._element.cSld.spTree, "s", ctx, 0, glue)
     for cid, st, en in glue:
         refs = {
-            k: f"({'sh' + x.get('id')}, {x.get('idx')})"
+            k: f"({'sh' + x.get('id')}, {attr(x, 'idx')})"  # int: emitted as source
             for k, x in (("begin", st), ("end", en))
             if x is not None and f"sh{x.get('id')}" in ctx.vars
         }

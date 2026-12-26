@@ -145,12 +145,16 @@ class Gen:
     def line(self, text=""):
         self.lines.append("    " * self.ind + text if text else "")
 
+    def comment(self, text):
+        """A comment line, on one line: a line break in document text would turn the rest into live code."""
+        self.line("# " + " ".join(str(text).split()))
+
     def lose(self, what, el):
-        what = " ".join(str(what).split())  # one line: it ends up in a comment and in the docstring
+        what = " ".join(str(what).split())  # one line: also listed in the docstring
         near = next((hit[0] for e in NEAREST if (hit := xp(el, e))), None)
         where = "note" if self.part is not self.doc.part else self.where(near)
         self.lost.append(f"{what} ({where})")
-        self.line(f"# NOT REPRODUCED: {what}")
+        self.comment(f"NOT REPRODUCED: {what}")
 
     def token(self, prefix, kw, mode="*"):
         """Placeholder for a keyword dict: finish() turns it into inline arguments (mode *) or a `fmt=` dict (mode =),
@@ -522,14 +526,17 @@ class Gen:
         level = heading_level(kw.get("style"))
         if level is not None:
             self.line()
-            self.line(f"# --- {kw['style']}: {''.join(xp(p, './/w:t/text()'))[:70]}")
+            self.comment(f"--- {kw['style']}: {''.join(xp(p, './/w:t/text()'))[:70]}")
 
     def section(self, sect, pv):
         kw = {}
         for ref in xp(sect, "./w:headerReference | ./w:footerReference"):
-            side = local(ref).removesuffix("Reference")
+            side, page = local(ref).removesuffix("Reference"), ref.get(w("type"))
+            if page not in ("default", "first", "even"):  # it becomes a keyword name, i.e. source code
+                self.lose(f"{side} reference of unknown type {page!r}", ref)
+                continue
             rel = self.doc.part.rels[ref.get(f"{{{R_NS}}}id")]
-            kw[f"{side}_{ref.get(w('type'))}"] = Path(rel.target_ref).name
+            kw[f"{side}_{page}"] = Path(rel.target_ref).name
         kw.update(self.props(sect, SECT, skip=("headerReference", "footerReference")))
         self.line("# end of section")
         self.call("section_break", pv, fmt=kw, prefix="C")

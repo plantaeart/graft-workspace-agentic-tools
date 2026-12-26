@@ -170,6 +170,11 @@ def lit(v):
     return json.dumps(v, ensure_ascii=False) if isinstance(v, str) else repr(v)  # datetime.* needs `import datetime`
 
 
+def one_line(text):
+    """text collapsed to one line: a line break (sheet names may hold one) would turn a comment into live code."""
+    return " ".join(str(text).split())
+
+
 def stmt(fn, *args, **kw):
     """`fn(args, key=value)` as source; trailing None arguments are left out."""
     args = list(args)
@@ -247,7 +252,7 @@ class Gen:
 
     def lose(self, what, sheet=None):
         """Report what the script cannot reproduce: in the list and, in place, as a comment."""
-        what = " ".join(str(what).split())  # one line: it ends up in comments
+        what = one_line(what)
         self.lost.append((sheet, what))
         self.add(f"# NOT REPRODUCED: {what}")
 
@@ -356,7 +361,7 @@ class Gen:
         if key not in self.formats:
             self.formats[key] = f"F{len(self.formats) + 1}"
             self.format_lines.append(
-                f"{self.formats[key]} = wb.add_format({lit(props)})  # first used: {what or self.where}"
+                f"{self.formats[key]} = wb.add_format({lit(props)})  # first used: {one_line(what or self.where)}"
             )
         return Raw(self.formats[key])
 
@@ -403,7 +408,7 @@ class Gen:
             opts["date_1904"] = True
         meta = {"title": p.title, "subject": p.subject, "author": p.creator, "keywords": p.keywords}
         meta |= {"comments": p.description, "category": p.category}
-        lost = [f"#   - {f'[{s}] ' if s else ''}{w}" for s, w in self.lost]
+        lost = [f"#   - {f'[{one_line(s)}] ' if s else ''}{w}" for s, w in self.lost]
         text = "\n".join(self.body)
         head = [
             "# pyright: reportArgumentType=false, reportCallIssue=false",
