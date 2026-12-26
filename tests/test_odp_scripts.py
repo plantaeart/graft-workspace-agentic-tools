@@ -8,7 +8,8 @@ import odp_kit as k
 import odp_new
 import odp_theme
 import pytest
-from odf_core import Package, xp
+from conftest import injected_names
+from odf_core import Package, q, xp
 
 REPO = Path(__file__).resolve().parents[1]
 
@@ -114,3 +115,20 @@ def test_decompile_then_rebuild_keeps_content(deck, tmp_path):
     assert k.shape_text(k.find(again.slides[0], "Navy")) == "Navy box"
     assert k.get_notes(again.slides[0]) == "say hello"
     assert "series 's': [3.0, 5.0]" in odp_inventory.inventory(out)
+
+
+def test_decompile_keeps_hostile_image_links_and_geometry_names_out_of_the_code(deck, tmp_path):
+    prs = k.open_deck(deck)
+    slide = prs.slides[0]
+    geometry = xp(k.find(slide, "Navy"), "draw:enhanced-geometry")[0]
+    geometry.set(q("draw:type"), '""" + INJECTED_geometry() #')
+    frame = slide.makeelement(q("draw:frame"))
+    image = frame.makeelement(q("draw:image"))
+    image.set(q("xlink:href"), "x\nINJECTED_image() #")
+    frame.append(image)
+    slide.append(frame)
+    prs.save(deck)
+    script = tmp_path / "build_from_scratch.py"
+    res = run("odp_decompile.py", deck, "-o", script)
+    assert res.returncode == 0, res.stderr
+    assert injected_names(script) == []

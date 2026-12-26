@@ -155,7 +155,7 @@ class Writer:
         elif img := xp(node, "draw:image"):
             href = get(img[0], "xlink:href")
             if not self.pkg.has(href):
-                self.emit(f"# not reproduced: image {href}")
+                self.emit(f"# not reproduced: image {href!r}")  # repr: a line break must not end the comment
                 return
             self.assets.mkdir(exist_ok=True)
             dest = self.assets / Path(href).name
@@ -235,7 +235,8 @@ class Writer:
         head = [
             f'"""Recreates {source.name} from nothing but odp_kit calls (written by odp_decompile.py): edit freely.',
             "",
-            "Not reproduced: " + ("; ".join(sorted(self.lost)) if self.lost else "nothing known"),
+            # document text (geometry names) must not close the docstring
+            "Not reproduced: " + ("; ".join(sorted(self.lost)).replace('"""', "'''") if self.lost else "nothing known"),
             '"""',
             "",
             "import os",

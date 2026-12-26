@@ -17,6 +17,7 @@ import pptx_kit as kit
 import pptx_new
 import pptx_rebuild as rb
 import pytest
+from conftest import injected_names
 from lxml import etree
 from PIL import Image
 from pptx import Presentation
@@ -458,3 +459,43 @@ def test_table_without_table_properties_is_rebuilt(doc):
     rebuilt = Presentation(str(run_script(doc)))
     cells = next(sh for sh in rebuilt.slides[0].shapes if sh.has_table).table
     assert (cells.cell(0, 0).text, cells.cell(1, 1).text) == ("head", "value")
+
+
+def test_names_with_line_breaks_stay_inside_their_comments(doc):
+    src = doc / "source.pptx"
+    pptx_new.new_deck(src)
+    prs = Presentation(str(src))
+    s = prs.slides.add_slide(next(lay for lay in prs.slide_layouts if lay.name == "Blank"))
+
+    def payload(kind):
+        return f"x\nINJECTED_{kind}() #"
+
+    group = s.shapes.add_group_shape()
+    a = group.shapes.add_shape(MSO_SHAPE.RECTANGLE, 0, 0, 100, 100)
+    group.name = payload("group")
+    picture = s.shapes.add_picture(io.BytesIO(png()), 0, 0)
+    picture.name = payload("picture")
+    s.shapes.add_table(2, 2, 0, 0, 3000000, 800000).name = payload("table")
+    data = CategoryChartData()
+    data.categories = ["a"]
+    data.add_series("s", [1])
+    s.shapes.add_chart(XL_CHART_TYPE.PIE, 0, 0, 3000000, 3000000, data).name = payload("chart")
+    line = s.shapes.add_connector(MSO_CONNECTOR.STRAIGHT, 0, 0, 100, 100)
+    line.begin_connect(a, 0)
+    prs.save(str(src))
+    dec.decompile(src, doc / "build_from_scratch.py")
+    assert injected_names(doc / "build_from_scratch.py") == []
+
+
+def test_a_connection_index_that_is_not_a_number_is_refused(doc):
+    src = doc / "source.pptx"
+    pptx_new.new_deck(src)
+    prs = Presentation(str(src))
+    s = prs.slides.add_slide(next(lay for lay in prs.slide_layouts if lay.name == "Blank"))
+    a = s.shapes.add_shape(MSO_SHAPE.RECTANGLE, 0, 0, 100, 100)
+    line = s.shapes.add_connector(MSO_CONNECTOR.STRAIGHT, 0, 0, 100, 100)
+    line.begin_connect(a, 0)
+    line._element.find(f".//{qn('a:stCxn')}").set("idx", "0)); INJECTED_idx(((0")
+    prs.save(str(src))
+    with pytest.raises(ValueError, match="INJECTED_idx"):
+        dec.decompile(src, doc / "build_from_scratch.py")

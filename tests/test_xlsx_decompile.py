@@ -12,6 +12,7 @@ import pytest
 import xlsx_decompile as dec
 import xlsx_kit
 import xlsxwriter
+from conftest import injected_names
 from PIL import Image
 from xlsx_theme import resolve, theme_colors_fonts
 
@@ -428,3 +429,15 @@ def test_literal_escape_text_is_not_turned_into_a_control_character(tmp_path):
             return sorted(re.findall(r"<t[^>]*>([^<]*)</t>", z.read("xl/sharedStrings.xml").decode()))
 
     assert strings(built) == strings(book) == ["_x005F_x000D_", "a_x000D_b"]
+
+
+def test_a_sheet_name_with_a_line_break_cannot_become_code(tmp_path):
+    book = tmp_path / "hostile.xlsx"
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = "a\nINJECTED_sheet() #"
+    ws["A1"] = "x"
+    ws["A1"].font = openpyxl.styles.Font(bold=True)
+    wb.save(book)
+    dec.decompile(book, tmp_path / "build_from_scratch.py")
+    assert injected_names(tmp_path / "build_from_scratch.py") == []

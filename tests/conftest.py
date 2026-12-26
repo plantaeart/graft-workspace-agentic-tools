@@ -1,3 +1,6 @@
+import ast
+from pathlib import Path
+
 import pptx_new
 import pytest
 from pptx import Presentation
@@ -22,3 +25,10 @@ def titled(prs, title, layout="Title Only"):
     s = prs.slides.add_slide(lay)
     s.shapes.title.text = title
     return s
+
+
+def injected_names(script):
+    """INJECTED* identifiers that are live code in a generated script (it is parsed, never run)."""
+    tree = ast.parse(Path(script).read_text(encoding="utf-8"))
+    names = (getattr(n, a, None) for n in ast.walk(tree) for a in ("id", "attr", "name"))
+    return sorted({n for n in names if isinstance(n, str) and n.startswith("INJECTED")})

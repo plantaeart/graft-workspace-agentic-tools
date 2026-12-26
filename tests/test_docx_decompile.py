@@ -12,6 +12,7 @@ import docx_kit as kit
 import docx_new
 import docx_rebuild
 import pytest
+from conftest import injected_names
 from docx import Document
 from docx.enum.section import WD_ORIENT, WD_SECTION
 from docx.enum.style import WD_STYLE_TYPE
@@ -20,6 +21,7 @@ from docx.opc.constants import RELATIONSHIP_TYPE as RT
 from docx.opc.packuri import PackURI
 from docx.opc.part import Part
 from docx.oxml import parse_xml
+from docx.oxml.ns import qn
 from docx.shared import Cm, Pt, RGBColor
 from lxml import etree
 from PIL import Image
@@ -484,3 +486,17 @@ def test_hostile_text_and_a_hostile_comment_give_a_script_that_runs(tmp_path, mo
     compile(script.read_text(), str(script), "exec")  # the NOT REPRODUCED list sits in the docstring
     rebuilt = Document(str(run_script(script, monkeypatch)))
     assert [p.text for p in rebuilt.paragraphs if p.text] == [NASTY]
+
+
+def test_heading_text_and_header_type_cannot_become_code(tmp_path):
+    src = tmp_path / "hostile.docx"
+    docx_new.new_doc(src)
+    d = Document(str(src))
+    heading = d.add_heading("x", 1)
+    heading._p.xpath(".//w:t")[0].text = "x\nINJECTED_heading() #"
+    d.sections[0].header.is_linked_to_previous = False
+    d.add_section()  # the first section's properties move into a paragraph, which the script re-creates
+    d.element.xpath(".//w:headerReference")[0].set(qn("w:type"), "default=1, x=INJECTED_type(), y")
+    d.save(str(src))
+    script, _ = decompile(tmp_path, src)
+    assert injected_names(script) == []
